@@ -1,0 +1,5 @@
+node_modules/
+*.bak-*
+.stage-*/
+prototype/media/site/
+*.tar.gz
