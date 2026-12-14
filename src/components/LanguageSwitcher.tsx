@@ -1,0 +1,29 @@
+'use client'
+import { useLocale, useTranslations } from 'next-intl'
+import { Link, usePathname } from '@/i18n/navigation'
+import { routing } from '@/i18n/routing'
+
+const LABEL: Record<string, string> = { en: 'EN', am: 'አማርኛ', om: 'Oromoo' }
+
+export function LanguageSwitcher() {
+  const locale = useLocale()
+  const path = usePathname()
+  const t = useTranslations('common')
+  return (
+    <nav aria-label={t('language')} className="flex overflow-hidden rounded-full border border-gold-d/50 text-sm">
+      {routing.locales.map((l) => (
+        <Link
+          key={l}
+          href={path}
+          locale={l}
+          lang={l}
+          hrefLang={l}
+          aria-current={l === locale ? 'true' : undefined}
+          className="px-3 py-2 aria-[current=true]:bg-gold-d aria-[current=true]:text-canopy"
+        >
+          {LABEL[l]}
+        </Link>
+      ))}
+    </nav>
+  )
+}

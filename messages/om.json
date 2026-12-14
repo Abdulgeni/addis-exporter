@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "tagline": "Bara 1972 irraa kaasee buna addaa"
+  },
+  "common": {
+    "language": "Afaan",
+    "sampleBox": "Saanduqa fakkeenyaa"
+  },
+  "nav": {
+    "home": "Mana",
+    "about": "Waa’ee keenya",
+    "services": "Tajaajila",
+    "coffee": "Buna",
+    "addisDirect": "Pirojektoota",
+    "contact": "Nu qunnamaa",
+    "sampleBox": "Saanduqa fakkeenyaa"
+  },
+  "pages": {
+    "home": {
+      "title": "Bara 1972 irraa kaasee, ragaa mirkaneeffamuu danda’uun.",
+      "cta1": "Lootii fakkeenyaa ilaali"
+    }
+  }
+}

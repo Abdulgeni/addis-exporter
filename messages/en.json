@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "siteName": "Addis Exporter",
+    "tagline": "Specialty coffee since 1972",
+    "description": "Traceable Ethiopian green coffee and the services behind it: milling, lab QC, Ecotact hermetic packaging and container telemetry, from Addis Ababa."
+  },
+  "common": {
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "close": "Close",
+    "language": "Language",
+    "sampleBox": "Sample box",
+    "comingIn": "The full page arrives in module {module}.",
+    "allPages": "Every page",
+    "placeholderNotice": "Placeholder strings for glyph and layout testing, not final copy. Client translators supply all {language} text; untranslated text shows in English.",
+    "languages": {
+      "en": "English",
+      "am": "Amharic",
+      "om": "Afaan Oromoo"
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "services": "Services",
+    "servicesLocal": "Local services",
+    "servicesInternational": "International services",
+    "coffee": "Coffee",
+    "sites": "Sites",
+    "addisDirect": "Projects",
+    "addisCoffeeProject": "ADDIS Coffee Project",
+    "traceIq": "Trace IQ",
+    "juteBag": "Jute bag designer",
+    "visits": "Visits",
+    "journal": "Journal",
+    "contact": "Contact",
+    "sampleBox": "Sample box",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "portal": "Portal"
+  },
+  "pages": {
+    "home": {
+      "title": "Since 1972, with data you can verify.",
+      "lead": "Traceable Ethiopian green coffee and the services behind it: milling, lab QC, Ecotact hermetic packaging and container telemetry, from Addis Ababa.",
+      "cta1": "Browse sample lots",
+      "cta2": "Plan a visit"
+    },
+    "about": {
+      "title": "About Addis Exporter",
+      "lead": "Fifty years of Ethiopian coffee, from wet mill to export contract."
+    },
+    "services": {
+      "title": "Services",
+      "lead": "Local services for Ethiopian producers and exporters, international services for buyers and roasters."
+    },
+    "servicesLocal": {
+      "title": "Local services",
+      "lead": "The Mill, local quality control and Ecotact packaging, booked online."
+    },
+    "servicesInternational": {
+      "title": "International services",
+      "lead": "Coffee sourcing, international QC, buyer visits and logistics management."
+    },
+    "coffee": {
+      "title": "Offer list",
+      "lead": "Traceable lots, owned by their producers. Prices are set by each producer and shared on request."
+    },
+    "sites": {
+      "title": "Our sites",
+      "lead": "Six sites in Gera and southern Ethiopia, plus a wider network of washing and drying stations."
+    },
+    "addisDirect": {
+      "title": "Addis Direct: the Tokuma model",
+      "lead": "The producer owns the lot. Addis Exporter provides the services, for a fee."
+    },
+    "addisCoffeeProject": {
+      "title": "ADDIS Coffee Project",
+      "lead": "Atoma and Telila washing stations: jobs, dividends, training, compost and traceability."
+    },
+    "traceIq": {
+      "title": "Trace IQ telemetry",
+      "lead": "Container temperature, humidity and location every 30 minutes, for up to 90 days."
+    },
+    "juteBag": {
+      "title": "Jute bag designer",
+      "lead": "Design a printed jute bag and send the quote request straight to The Mill."
+    },
+    "visits": {
+      "title": "Origin trips and cupping",
+      "lead": "Request a visit. Staff confirm every booking."
+    },
+    "journal": {
+      "title": "Journal",
+      "lead": "Stories from the stations, the mill and the people behind every lot."
+    },
+    "contact": {
+      "title": "Contact",
+      "lead": "Talk to the team in Addis Ababa."
+    },
+    "sampleBox": {
+      "title": "Sample box",
+      "lead": "Up to five samples per request, sealed in Ecotact sampler bags."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "lead": "Privacy policy text to be supplied by the client."
+    },
+    "terms": {
+      "title": "Terms",
+      "lead": "Terms of use to be supplied by the client."
+    },
+    "portal": {
+      "title": "Portal",
+      "lead": "Buyers see samples, contracts and telemetry. Producers manage their lots and bookings."
+    },
+    "site": {
+      "facts": "Facts",
+      "source": "As published on addisexporter.com, to confirm with the client."
+    }
+  },
+  "footer": {
+    "roles": "Official Ethiopian Distributor of Ecotact",
+    "rights": "Prototype build, not for publication."
+  }
+}

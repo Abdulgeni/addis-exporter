@@ -3,3 +3,11 @@ node_modules/
 .stage-*/
 prototype/media/site/
 *.tar.gz
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env*.local
+test-results/
+playwright-report/
+coverage/

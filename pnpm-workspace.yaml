@@ -1,0 +1,8 @@
+allowBuilds:
+  "@parcel/watcher": true
+  "@swc/core": true
+  esbuild: true
+  sharp: true
+minimumReleaseAgeExclude:
+  - "@types/react@19.3.4"
+  - next-intl@4.17.3

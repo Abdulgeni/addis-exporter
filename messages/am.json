@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "tagline": "ከ1972 ጀምሮ ልዩ ቡና"
+  },
+  "common": {
+    "menu": "ምናሌ",
+    "language": "ቋንቋ",
+    "sampleBox": "የናሙና ሳጥን"
+  },
+  "nav": {
+    "home": "መነሻ",
+    "about": "ስለ እኛ",
+    "services": "አገልግሎቶች",
+    "coffee": "ቡና",
+    "sites": "ሳይቶች",
+    "addisDirect": "ፕሮጀክቶች",
+    "visits": "ጉብኝቶች",
+    "contact": "ያግኙን",
+    "sampleBox": "የናሙና ሳጥን"
+  },
+  "pages": {
+    "home": {
+      "title": "ከ1972 ጀምሮ፣ ሊረጋገጥ በሚችል መረጃ።",
+      "cta1": "ናሙና ሎቶችን ይመልከቱ"
+    },
+    "coffee": {
+      "title": "የሚቀርቡ ሎቶች"
+    }
+  }
+}

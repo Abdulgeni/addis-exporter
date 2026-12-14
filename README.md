@@ -6,40 +6,48 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
 
 ## Status
 
-Phase 2 prototype approved in `/prototype`. Phase 3 plan: `docs/PHASE-3-PLAN.md`.
-Phase 4 (Next.js 16 + Payload 3 app) will live in `src/` at the repository root.
+- Phase 2 prototype (approved): `/prototype`
+- Phase 3 plan (approved): `docs/PHASE-3-PLAN.md`
+- Phase 4, module M1 (this build): Next.js 16.5 + Payload 3.96 multi-page app with English, Amharic and
+  Afaan Oromoo routes, the original logo, Biome, Vitest, Playwright and CI.
 
-## Run the prototype
+## Requirements
 
-Open `prototype/index.html` in a browser. Motion libraries load from `node_modules`
-(installed with `npm install`) and fall back to the same pinned versions on jsDelivr.
+- Node.js 26 LTS (26.13.1 or newer) from nodejs.org
+- pnpm 12.29 (`npm install -g pnpm@12.29.0`)
+- For the admin panel only: a PostgreSQL 19 database (for example a free Neon project in Frankfurt)
+
+## Run it
+
+    pnpm install
+    cp .env.example .env        # then set PAYLOAD_SECRET (and DATABASE_URL for /admin)
+    pnpm dev                    # http://localhost:3000 redirects to /en
+
+| Command                                           | What it does                                                     |
+| ------------------------------------------------- | ---------------------------------------------------------------- |
+| `pnpm dev`                                        | Development server                                               |
+| `pnpm build` / `pnpm start`                       | Production build and server                                      |
+| `pnpm lint`                                       | Biome lint and format check                                      |
+| `pnpm typecheck`                                  | TypeScript 7 type check                                          |
+| `pnpm test`                                       | Vitest unit tests                                                |
+| `pnpm test:e2e`                                   | Playwright tests (desktop and mobile) against a production build |
+| `pnpm generate:types` / `pnpm generate:importmap` | Regenerate Payload types and admin import map                    |
 
 ## Structure
 
     brand/                       vector logo (green, white, mark, favicon), rebuilt from the original
-    docs/PHASE-3-PLAN.md         end-to-end plan: stack, pages, data model, API, milestones
-    prototype/index.html         built page (ASCII-only, generated - do not edit by hand)
-    prototype/media/             web-ready photos (WebP), Trace IQ video loop, logo files
-    prototype/source/page.html   markup and CSS
-    prototype/source/app.js      i18n, film controller, lots, compare, sample box, bag designer, visit planner
-    prototype/source/trace.js    Trace IQ telemetry demo (simulated data, three scenarios)
-    prototype/source/motion.js   GSAP + ScrollTrigger + SplitText + Lenis motion layer
-    prototype/tools/build.py     inlines source/ into prototype/index.html (python prototype/tools/build.py)
-
-## Libraries
-
-- gsap 3.15.1 (ScrollTrigger, SplitText) - scroll film, reveals, React Bits-style effects
-- lenis 1.3.30 - smooth scrolling, synced to ScrollTrigger
-- All motion is skipped when the visitor prefers reduced motion.
-
-## Content rules
-
-- Company facts come only from the client brief and addisexporter.com; anything else is a
-  labelled placeholder.
-- Tokuma lots show the producer as exporter of record; prices read "Set by producer".
-- Lot data, translations, legal wording (EU PPWR, export documents, fee model) and producer
-  name consent are pending client confirmation.
-- Trace IQ data in the demo is simulated and labelled as such.
+    docs/PHASE-3-PLAN.md         stack, pages, data model, API, milestones
+    messages/{en,am,om}.json     interface text; am and om fall back to English
+    public/brand, public/media   logo files and photos served by the app
+    src/app/(site)/[locale]/     public pages (one folder per page)
+    src/app/(payload)/           Payload admin (/admin) and API (/api)
+    src/collections/             Payload collections (Users with roles, Media)
+    src/components/              header, footer, language switch, page shell, admin branding
+    src/i18n/                    locale routing, navigation, message loading
+    src/lib/pages.ts             the site map used by navigation, tests and the sitemap
+    src/proxy.ts                 Next.js 16 proxy: adds the locale prefix
+    tests/unit, tests/e2e        Vitest and Playwright
+    prototype/                   approved static prototype, kept for reference
 
 ## Logo
 
