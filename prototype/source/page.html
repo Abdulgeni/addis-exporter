@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Addis Exporter prototype</title>
 <meta name="claude:search" content="An interactive premium prototype for an Ethiopian green coffee export platform. Visitors scroll a cinematic photographic journey from coffee cherry to cup, browse and compare coffee lots, open lot passports, fill a sample box, design a printed jute bag, request an origin visit or cupping, switch between English, Amharic and Afaan Oromoo, and explore a simulated container telemetry instrument. Deep leaf-green, cherry red and parchment gold palette; resembles a luxury B2B coffee marketplace.">
+<link rel="icon" href="media/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Ethiopic:wght@400;600&family=Noto+Serif+Ethiopic:wght@400;600&display=swap" rel="stylesheet">
@@ -51,7 +52,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .site{position:sticky;top:0;z-index:30;color:var(--mist);transition:background .35s,box-shadow .35s}
 .site.solid{background:rgb(9 30 26/.86);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 1px 0 rgb(217 182 110/.25)}
 .site .in{display:flex;align-items:center;gap:20px;padding:14px max(5vw,16px);max-width:1340px;margin:0 auto}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;flex:none}
+.logo{display:flex;align-items:center;text-decoration:none;color:inherit;flex:none}.logo img{display:block;height:58px;width:auto}
 .logo b{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1;letter-spacing:-.01em}
 .logo small{display:block;font-size:12px;color:var(--mist2);margin-top:3px}
 .mainnav{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:15px;flex:1;justify-content:center}
@@ -65,18 +66,15 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .i18nbar{background:#F7E9C8;color:#3D2E0E;padding:8px max(5vw,16px);font-size:14px}
 @media(max-width:1060px){.mainnav{display:none}.site .in{justify-content:space-between}}
 @media(max-width:860px){.site{background:rgb(9 30 26/.96)}}
-@media(max-width:600px){.site .in{flex-wrap:wrap;gap:10px}.site .logo{flex:1 0 100%}.pbar>span{display:none}.lang button{padding:8px 9px;font-size:13px}}
+@media(max-width:600px){.site .in{flex-wrap:wrap;gap:10px}.site .logo{flex:1 0 100%}.logo img{height:46px}.pbar>span{display:none}.lang button{padding:8px 9px;font-size:13px}}
 </style>
 <div class="pbar" role="region" aria-label="Prototype controls">
-  <b>Addis Exporter &middot; prototype v3</b><span>Real photography &middot; GSAP + Lenis motion</span>
+  <b>Addis Exporter &middot; prototype v4</b><span>Real photography &middot; GSAP + Lenis motion</span>
   <nav aria-label="Prototype views"><a href="#site" class="vt">Site</a><a href="#trace-iq" class="vt">Trace IQ</a><a href="#tokens" class="vt">Design tokens</a></nav>
 </div>
 <header class="site" id="site-h">
   <div class="in">
-    <a class="logo" href="#site" aria-label="Addis Exporter home, placeholder mark">
-      <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21.5" fill="none" stroke="#D9B66E" stroke-width="1"/><circle cx="23" cy="23" r="17" fill="none" stroke="#D9B66E" stroke-opacity=".45" stroke-width="1"/><path d="M23 10.5c-6.5 4.5-6.5 20.5 0 25c6.5-4.5 6.5-20.5 0-25z" fill="#B3122E"/><path d="M23 12c-2 5 2 9 0 12s2 7 0 10" fill="none" stroke="#0C2621" stroke-width="1.4"/></svg>
-      <span><b>Addis Exporter</b><small data-i18n="since">Since 1972 &middot; Addis Ababa</small></span>
-    </a>
+    <a class="logo" href="#site" aria-label="Addis Exporter, Specialty Coffee: home"><img src="media/logo-white.svg" width="600" height="401" alt="Addis Exporter, Specialty Coffee"></a>
     <nav class="mainnav" aria-label="Main">
       <a href="#site" data-go="about" data-i18n="n_about">About</a><a href="#site" data-go="services" data-i18n="n_services">Services</a><a href="#site" data-go="lots" data-i18n="n_coffee">Coffee</a><a href="#site" data-go="sites" data-i18n="n_sites">Sites</a><a href="#site" data-go="project" data-i18n="n_projects">Projects</a><a href="#site" data-go="bag" data-i18n="n_tools">Tools</a><a href="#site" data-go="visits" data-i18n="n_visits">Visits</a><a href="#site" data-go="foot" data-i18n="n_contact">Contact</a>
     </nav>
@@ -506,7 +504,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 </style>
 <footer class="band foot" id="foot">
   <div class="wrap">
-    <div><h3>Addis Exporter</h3><p>+251 90 334 0405</p><p>coffee@addisexporter.com</p><p>@addisexporter on Instagram, Facebook and X</p><p style="color:var(--goldd)">Official Ethiopian Distributor of Ecotact</p></div>
+    <div><img src="media/logo-white.svg" width="600" height="401" alt="Addis Exporter, Specialty Coffee" style="width:190px;height:auto;margin-bottom:18px"><p>+251 90 334 0405</p><p>coffee@addisexporter.com</p><p>@addisexporter on Instagram, Facebook and X</p><p style="color:var(--goldd)">Official Ethiopian Distributor of Ecotact</p></div>
     <div><h3>News</h3><div class="nw"><img src="media/n-award.webp" width="640" height="640" alt="Ecotact Trace IQ with its Best New Product award" loading="lazy"><p>Ecotact Trace IQ named Best New Product at World of Coffee Brussels 2026.</p></div><div class="nw"><img src="media/n-afca.webp" width="640" height="640" alt="AFCA 2026 poster: Booths 56 and 57" loading="lazy"><p>AFCA 2026 at the Addis International Convention Center, 4&ndash;6 February 2026, Booths 56 &amp; 57 (past event).</p></div></div>
     <form id="nl" novalidate><h3>Newsletter</h3><label for="nlE" class="note" style="color:var(--mist2)">Email</label><input id="nlE" type="email" autocomplete="email" placeholder="name@roastery.com"><button class="btn gold" type="submit">Subscribe</button><p id="nlMsg" aria-live="polite" style="margin-top:10px;font-size:14px">Double opt-in: we send a confirmation link first.</p></form>
     <div class="bot"><span>&copy; Addis Exporter. Prototype, not for publication.</span><span>Photography, testimonials and final translations: client to supply</span></div>

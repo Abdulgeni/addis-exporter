@@ -1,6 +1,6 @@
 import re,sys,hashlib,pathlib
 root=pathlib.Path(__file__).resolve().parent.parent
-src=root/'src'
+src=root/'source'
 page=(src/'page.html').read_text(encoding='utf-8')
 for k,f in (('APP','app.js'),('TRACE','trace.js'),('MOTION','motion.js')):
     js=(src/f).read_text(encoding='utf-8')
@@ -18,5 +18,5 @@ for m in re.finditer(r'(<script\b[^>]*>)(.*?)(</script>)|(<style\b[^>]*>)(.*?)(<
 out.append(esc_html(page[pos:]))
 html=''.join(out)
 assert all(ord(c)<128 for c in html), 'non-ascii left'
-out=root/'prototype'/'index.html';out.parent.mkdir(parents=True,exist_ok=True);out.write_text(html,encoding='ascii',newline='\n')
+out=root/'index.html';out.parent.mkdir(parents=True,exist_ok=True);out.write_text(html,encoding='ascii',newline='\n')
 print('built',len(html),'bytes sha256',hashlib.sha256(html.encode()).hexdigest()[:16])
