@@ -8,8 +8,13 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
 
 - Phase 2 prototype (approved): `/prototype`
 - Phase 3 plan (approved): `docs/PHASE-3-PLAN.md`
-- Phase 4, module M1 (this build): Next.js 16.5 + Payload 3.96 multi-page app with English, Amharic and
+- Phase 4, module M1: Next.js 16.5 + Payload 3.96 multi-page app with English, Amharic and
   Afaan Oromoo routes, the original logo, Biome, Vitest, Playwright and CI.
+- Phase 4, module M2 (this build): the content model. Producers, Sites, Lots, SampleRequests,
+  VisitRequests, QuoteRequests (and private QuoteFiles), Contracts, Shipments, Readings, Posts,
+  Subscribers and an append-only AuditLog, plus the Site settings global. Access rules are unit-tested
+  and tested against a real Postgres. Committed migrations and an idempotent seed (4 illustrative lots,
+  6 sites with photos, 1 placeholder journal post).
 
 ## Requirements
 
@@ -23,15 +28,27 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
     cp .env.example .env        # then set PAYLOAD_SECRET (and DATABASE_URL for /admin)
     pnpm dev                    # http://localhost:3000 redirects to /en
 
-| Command                                           | What it does                                                     |
-| ------------------------------------------------- | ---------------------------------------------------------------- |
-| `pnpm dev`                                        | Development server                                               |
-| `pnpm build` / `pnpm start`                       | Production build and server                                      |
-| `pnpm lint`                                       | Biome lint and format check                                      |
-| `pnpm typecheck`                                  | TypeScript 7 type check                                          |
-| `pnpm test`                                       | Vitest unit tests                                                |
-| `pnpm test:e2e`                                   | Playwright tests (desktop and mobile) against a production build |
-| `pnpm generate:types` / `pnpm generate:importmap` | Regenerate Payload types and admin import map                    |
+With a database (for `/admin` and the content model), set `DATABASE_URL` in `.env` to an **empty** database, then:
+
+    pnpm migrate                # create the tables from the committed migrations
+    pnpm seed                   # optional: 4 illustrative lots, 6 sites, 1 journal post (safe to re-run)
+    pnpm dev                    # open /admin; the first account you create becomes the admin
+
+If a database was already filled by an earlier `pnpm dev` (Payload dev mode synced tables itself), use a new empty
+database for the migrations. Change the model with `pnpm migrate:create <name>` and commit the generated files.
+
+| Command                                           | What it does                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------------ |
+| `pnpm dev`                                        | Development server                                                       |
+| `pnpm build` / `pnpm start`                       | Production build and server                                              |
+| `pnpm lint`                                       | Biome lint and format check                                              |
+| `pnpm typecheck`                                  | TypeScript 7 type check                                                  |
+| `pnpm test`                                       | Vitest unit tests                                                        |
+| `pnpm test:db`                                    | Real-database tests; needs `TEST_DATABASE_URL` (an empty DB it may wipe) |
+| `pnpm test:e2e`                                   | Playwright tests (desktop and mobile) against a production build         |
+| `pnpm migrate` / `pnpm migrate:create <name>`     | Apply or generate database migrations                                    |
+| `pnpm seed`                                       | Add the illustrative sample content (skips what exists)                  |
+| `pnpm generate:types` / `pnpm generate:importmap` | Regenerate Payload types and admin import map                            |
 
 ## Structure
 
@@ -41,12 +58,15 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
     public/brand, public/media   logo files and photos served by the app
     src/app/(site)/[locale]/     public pages (one folder per page)
     src/app/(payload)/           Payload admin (/admin) and API (/api)
-    src/collections/             Payload collections (Users with roles, Media)
+    src/collections/, src/globals/ Payload content model (see the plan, section 4)
+    src/access/, src/hooks/       access rules, audit and ownership hooks
+    src/migrations/              committed database migrations
+    src/seed/                    idempotent sample content
     src/components/              header, footer, language switch, page shell, admin branding
     src/i18n/                    locale routing, navigation, message loading
     src/lib/pages.ts             the site map used by navigation, tests and the sitemap
     src/proxy.ts                 Next.js 16 proxy: adds the locale prefix
-    tests/unit, tests/e2e        Vitest and Playwright
+    tests/unit, tests/integration, tests/e2e   Vitest, Vitest on Postgres, Playwright
     prototype/                   approved static prototype, kept for reference
 
 ## Logo

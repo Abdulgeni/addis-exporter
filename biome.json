@@ -15,6 +15,9 @@
       "!src/app/(payload)/admin/importMap.js",
       "!next-env.d.ts",
       "!test-results",
+      "!media",
+      "!quote-files",
+      "!src/migrations",
       "!playwright-report"
     ]
   },

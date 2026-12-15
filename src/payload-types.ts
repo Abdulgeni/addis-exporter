@@ -69,6 +69,19 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    producers: Producer;
+    sites: Site;
+    lots: Lot;
+    'sample-requests': SampleRequest;
+    'visit-requests': VisitRequest;
+    'quote-files': QuoteFile;
+    'quote-requests': QuoteRequest;
+    contracts: Contract;
+    shipments: Shipment;
+    readings: Reading;
+    posts: Post;
+    subscribers: Subscriber;
+    'audit-log': AuditLog;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +91,19 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    producers: ProducersSelect<false> | ProducersSelect<true>;
+    sites: SitesSelect<false> | SitesSelect<true>;
+    lots: LotsSelect<false> | LotsSelect<true>;
+    'sample-requests': SampleRequestsSelect<false> | SampleRequestsSelect<true>;
+    'visit-requests': VisitRequestsSelect<false> | VisitRequestsSelect<true>;
+    'quote-files': QuoteFilesSelect<false> | QuoteFilesSelect<true>;
+    'quote-requests': QuoteRequestsSelect<false> | QuoteRequestsSelect<true>;
+    contracts: ContractsSelect<false> | ContractsSelect<true>;
+    shipments: ShipmentsSelect<false> | ShipmentsSelect<true>;
+    readings: ReadingsSelect<false> | ReadingsSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -87,8 +113,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'am' | 'om') | ('en' | 'am' | 'om')[];
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: 'en' | 'am' | 'om';
   widgets: {
     collections: CollectionsWidget;
@@ -126,6 +156,14 @@ export interface User {
   name?: string | null;
   company?: string | null;
   role: 'admin' | 'buyer' | 'producer';
+  /**
+   * Approved buyers can see EUDR polygons on lots.
+   */
+  approvedBuyer?: boolean | null;
+  /**
+   * For producer accounts: the producer this user speaks for.
+   */
+  producer?: (number | null) | Producer;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -145,6 +183,31 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "producers".
+ */
+export interface Producer {
+  id: number;
+  name: string;
+  /**
+   * For example Tokuma Coffee Farmers.
+   */
+  collective?: string | null;
+  /**
+   * Tick only when the signed consent form is stored.
+   */
+  consentOnFile?: boolean | null;
+  consentFile?: (number | null) | Media;
+  /**
+   * Off by default. Needs consent on file; otherwise it is switched off on save.
+   */
+  showName?: boolean | null;
+  photos?: (number | Media)[] | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -190,6 +253,303 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sites".
+ */
+export interface Site {
+  id: number;
+  slug: string;
+  name: string;
+  /**
+   * For example Washing station.
+   */
+  kind: string;
+  place: string;
+  /**
+   * Station or zone level only. Never a farm gate (client decision 2).
+   */
+  zone?: {
+    label?: string | null;
+    lat?: number | null;
+    lng?: number | null;
+  };
+  processes?: ('Natural' | 'Washed' | 'Honey' | 'Experimental')[] | null;
+  facts?:
+    | {
+        fact: string;
+        id?: string | null;
+      }[]
+    | null;
+  photos?: (number | Media)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lots".
+ */
+export interface Lot {
+  id: number;
+  /**
+   * For example TKM-AK-N-01.
+   */
+  lotId: string;
+  name: string;
+  site?: (number | null) | Site;
+  producer?: (number | null) | Producer;
+  /**
+   * Tokuma lots always show the producer as exporter of record.
+   */
+  isTokuma?: boolean | null;
+  exporterOfRecord?: ('producer' | 'addis-exporter' | 'to-verify') | null;
+  pricing?: ('set-by-producer' | 'on-request') | null;
+  process: 'Natural' | 'Washed' | 'Honey' | 'Experimental';
+  grade?: string | null;
+  score?: number | null;
+  /**
+   * Leave empty or write "To verify" until the client confirms.
+   */
+  elevation?: string | null;
+  harvest?: string | null;
+  notes?:
+    | {
+        note: string;
+        id?: string | null;
+      }[]
+    | null;
+  moisture?: number | null;
+  waterActivity?: number | null;
+  bags?: number | null;
+  bagType?: string | null;
+  status: 'available' | 'reserved' | 'sold';
+  sampleAvailable?: boolean | null;
+  flavourProfile?: {
+    acidity?: number | null;
+    sweetness?: number | null;
+    body?: number | null;
+    florals?: number | null;
+    fruit?: number | null;
+    finish?: number | null;
+  };
+  /**
+   * Shows the "Illustrative" badge. Switch off only for a real, signed-off lot (client decision 1).
+   */
+  illustrative?: boolean | null;
+  photo?: (number | null) | Media;
+  /**
+   * GeoJSON. Never public (client decision 7).
+   */
+  eudrPolygon?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  signOffStatus?: ('draft' | 'pending' | 'approved') | null;
+  published?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sample-requests".
+ */
+export interface SampleRequest {
+  id: number;
+  requester?: (number | null) | User;
+  name: string;
+  company?: string | null;
+  email: string;
+  country: string;
+  items: {
+    lot: number | Lot;
+    quantity?: number | null;
+    id?: string | null;
+  }[];
+  status?: ('pending' | 'approved' | 'declined' | 'completed') | null;
+  courierNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "visit-requests".
+ */
+export interface VisitRequest {
+  id: number;
+  requester?: (number | null) | User;
+  /**
+   * The visit session the guest chose.
+   */
+  session: string;
+  from: string;
+  to: string;
+  /**
+   * Start hour, Addis Ababa time (EAT).
+   */
+  slot?: number | null;
+  groupSize: number;
+  name: string;
+  email: string;
+  notes?: string | null;
+  status?: ('pending' | 'approved' | 'declined' | 'completed') | null;
+  icsToken?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quote-files".
+ */
+export interface QuoteFile {
+  id: number;
+  owner?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quote-requests".
+ */
+export interface QuoteRequest {
+  id: number;
+  requester?: (number | null) | User;
+  type: 'bag' | 'ecotact' | 'trace-iq-unit' | 'milling' | 'storage' | 'qc' | 'ppwr-docs';
+  email: string;
+  spec: string;
+  files?: (number | QuoteFile)[] | null;
+  status?: ('pending' | 'approved' | 'declined' | 'completed') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contracts".
+ */
+export interface Contract {
+  id: number;
+  /**
+   * Terms reference, for example from the signed contract.
+   */
+  reference: string;
+  buyer: number | User;
+  lots?: (number | Lot)[] | null;
+  status?: ('draft' | 'active' | 'completed') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipments".
+ */
+export interface Shipment {
+  id: number;
+  /**
+   * Trace IQ device id.
+   */
+  deviceId: string;
+  route?: string | null;
+  contract: number | Contract;
+  status?: ('planned' | 'in-transit' | 'delivered') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "readings".
+ */
+export interface Reading {
+  id: number;
+  shipment: number | Shipment;
+  at: string;
+  temperatureC?: number | null;
+  humidityRH?: number | null;
+  lat?: number | null;
+  lng?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  slug: string;
+  title: string;
+  excerpt?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  heroPhoto?: (number | null) | Media;
+  author?: (number | null) | User;
+  /**
+   * Set to pending for any post that makes legal claims (EU PPWR, export documents).
+   */
+  legalReview?: ('not-needed' | 'pending' | 'cleared') | null;
+  publishedAt?: string | null;
+  published?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  email: string;
+  locale?: ('en' | 'am' | 'om') | null;
+  confirmedAt?: string | null;
+  token?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-log".
+ */
+export interface AuditLog {
+  id: number;
+  collection: string;
+  docId: string;
+  action: 'create' | 'update' | 'delete';
+  user?: (number | null) | User;
+  diff?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -219,6 +579,58 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'producers';
+        value: number | Producer;
+      } | null)
+    | ({
+        relationTo: 'sites';
+        value: number | Site;
+      } | null)
+    | ({
+        relationTo: 'lots';
+        value: number | Lot;
+      } | null)
+    | ({
+        relationTo: 'sample-requests';
+        value: number | SampleRequest;
+      } | null)
+    | ({
+        relationTo: 'visit-requests';
+        value: number | VisitRequest;
+      } | null)
+    | ({
+        relationTo: 'quote-files';
+        value: number | QuoteFile;
+      } | null)
+    | ({
+        relationTo: 'quote-requests';
+        value: number | QuoteRequest;
+      } | null)
+    | ({
+        relationTo: 'contracts';
+        value: number | Contract;
+      } | null)
+    | ({
+        relationTo: 'shipments';
+        value: number | Shipment;
+      } | null)
+    | ({
+        relationTo: 'readings';
+        value: number | Reading;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'subscribers';
+        value: number | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'audit-log';
+        value: number | AuditLog;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -270,6 +682,8 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   company?: T;
   role?: T;
+  approvedBuyer?: T;
+  producer?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -334,6 +748,246 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "producers_select".
+ */
+export interface ProducersSelect<T extends boolean = true> {
+  name?: T;
+  collective?: T;
+  consentOnFile?: T;
+  consentFile?: T;
+  showName?: T;
+  photos?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sites_select".
+ */
+export interface SitesSelect<T extends boolean = true> {
+  slug?: T;
+  name?: T;
+  kind?: T;
+  place?: T;
+  zone?:
+    | T
+    | {
+        label?: T;
+        lat?: T;
+        lng?: T;
+      };
+  processes?: T;
+  facts?:
+    | T
+    | {
+        fact?: T;
+        id?: T;
+      };
+  photos?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lots_select".
+ */
+export interface LotsSelect<T extends boolean = true> {
+  lotId?: T;
+  name?: T;
+  site?: T;
+  producer?: T;
+  isTokuma?: T;
+  exporterOfRecord?: T;
+  pricing?: T;
+  process?: T;
+  grade?: T;
+  score?: T;
+  elevation?: T;
+  harvest?: T;
+  notes?:
+    | T
+    | {
+        note?: T;
+        id?: T;
+      };
+  moisture?: T;
+  waterActivity?: T;
+  bags?: T;
+  bagType?: T;
+  status?: T;
+  sampleAvailable?: T;
+  flavourProfile?:
+    | T
+    | {
+        acidity?: T;
+        sweetness?: T;
+        body?: T;
+        florals?: T;
+        fruit?: T;
+        finish?: T;
+      };
+  illustrative?: T;
+  photo?: T;
+  eudrPolygon?: T;
+  signOffStatus?: T;
+  published?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sample-requests_select".
+ */
+export interface SampleRequestsSelect<T extends boolean = true> {
+  requester?: T;
+  name?: T;
+  company?: T;
+  email?: T;
+  country?: T;
+  items?:
+    | T
+    | {
+        lot?: T;
+        quantity?: T;
+        id?: T;
+      };
+  status?: T;
+  courierNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "visit-requests_select".
+ */
+export interface VisitRequestsSelect<T extends boolean = true> {
+  requester?: T;
+  session?: T;
+  from?: T;
+  to?: T;
+  slot?: T;
+  groupSize?: T;
+  name?: T;
+  email?: T;
+  notes?: T;
+  status?: T;
+  icsToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quote-files_select".
+ */
+export interface QuoteFilesSelect<T extends boolean = true> {
+  owner?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quote-requests_select".
+ */
+export interface QuoteRequestsSelect<T extends boolean = true> {
+  requester?: T;
+  type?: T;
+  email?: T;
+  spec?: T;
+  files?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contracts_select".
+ */
+export interface ContractsSelect<T extends boolean = true> {
+  reference?: T;
+  buyer?: T;
+  lots?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipments_select".
+ */
+export interface ShipmentsSelect<T extends boolean = true> {
+  deviceId?: T;
+  route?: T;
+  contract?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "readings_select".
+ */
+export interface ReadingsSelect<T extends boolean = true> {
+  shipment?: T;
+  at?: T;
+  temperatureC?: T;
+  humidityRH?: T;
+  lat?: T;
+  lng?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  slug?: T;
+  title?: T;
+  excerpt?: T;
+  body?: T;
+  heroPhoto?: T;
+  author?: T;
+  legalReview?: T;
+  publishedAt?: T;
+  published?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  locale?: T;
+  confirmedAt?: T;
+  token?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-log_select".
+ */
+export interface AuditLogSelect<T extends boolean = true> {
+  collection?: T;
+  docId?: T;
+  action?: T;
+  user?: T;
+  diff?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -371,6 +1025,47 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  contactEmail: string;
+  /**
+   * Leave empty until the client confirms which numbers to publish.
+   */
+  phones?:
+    | {
+        label: string;
+        number: string;
+        id?: string | null;
+      }[]
+    | null;
+  illustrativeNotice?: string | null;
+  dhlNote?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  contactEmail?: T;
+  phones?:
+    | T
+    | {
+        label?: T;
+        number?: T;
+        id?: T;
+      };
+  illustrativeNotice?: T;
+  dhlNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

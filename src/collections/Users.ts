@@ -1,9 +1,10 @@
-import type { Access, CollectionConfig } from 'payload'
+import type { Access, CollectionConfig, FieldAccess } from 'payload'
 
 export const ROLES = ['admin', 'buyer', 'producer'] as const
 export type Role = (typeof ROLES)[number]
 
 const isAdmin: Access = ({ req: { user } }) => user?.role === 'admin'
+const isAdminField: FieldAccess = ({ req: { user } }) => user?.role === 'admin'
 const isAdminOrSelf: Access = ({ req: { user } }) => {
   if (!user) return false
   if (user.role === 'admin') return true
@@ -44,6 +45,20 @@ export const Users: CollectionConfig = {
       options: ROLES.map((r) => ({ label: r[0].toUpperCase() + r.slice(1), value: r })),
       access: { update: ({ req: { user } }) => user?.role === 'admin' },
       saveToJWT: true,
+    },
+    {
+      name: 'approvedBuyer',
+      type: 'checkbox',
+      defaultValue: false,
+      access: { create: isAdminField, update: isAdminField },
+      admin: { description: 'Approved buyers can see EUDR polygons on lots.' },
+    },
+    {
+      name: 'producer',
+      type: 'relationship',
+      relationTo: 'producers',
+      access: { create: isAdminField, update: isAdminField },
+      admin: { description: 'For producer accounts: the producer this user speaks for.' },
     },
   ],
 }

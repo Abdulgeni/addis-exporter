@@ -19,7 +19,11 @@
     "test:e2e": "playwright test",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
-    "build:prototype": "python prototype/tools/build.py"
+    "build:prototype": "python prototype/tools/build.py",
+    "migrate": "payload migrate",
+    "migrate:create": "payload migrate:create",
+    "seed": "payload run src/seed/run.ts",
+    "test:db": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.2",

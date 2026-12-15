@@ -1,0 +1,365 @@
+import type { Payload } from 'payload'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+const TEST_URL = process.env.TEST_DATABASE_URL
+const d = TEST_URL ? describe : describe.skip
+
+type U = { id: number; role: 'admin' | 'buyer' | 'producer'; [k: string]: unknown }
+let payload: Payload
+let admin: U
+let buyerA: U
+let buyerB: U
+let approved: U
+let producerUser: U
+let producerId: number
+const as = (user: U) => ({ user: { ...user, collection: 'users' } as never, overrideAccess: false })
+
+async function user(email: string, extra: Record<string, unknown> = {}) {
+  const doc = await payload.create({
+    collection: 'users',
+    data: { email, password: 'Test-pass-12345', ...extra } as never,
+    overrideAccess: true,
+  })
+  return doc as unknown as U
+}
+const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: unknown }).id : v)
+const count = async (collection: string) =>
+  (await payload.count({ collection: collection as never, overrideAccess: true })).totalDocs
+
+d('content model on a real Postgres', () => {
+  beforeAll(async () => {
+    // This suite drops every table first, so it refuses any database that is not clearly a test database.
+    if (!/test/i.test(new globalThis.URL(TEST_URL as string).pathname)) {
+      throw new Error('TEST_DATABASE_URL must point at a database whose name contains "test". It will be wiped.')
+    }
+    process.env.DATABASE_URL = TEST_URL
+    process.env.PAYLOAD_SECRET = 'integration-test-secret'
+    const { getPayload } = await import('payload')
+    const config = (await import('../../src/payload.config')).default
+    payload = await getPayload({ config })
+    await payload.db.drizzle.execute('drop schema public cascade; create schema public;' as never)
+    await payload.db.migrate()
+    const { seed } = await import('../../src/seed')
+    await seed(payload)
+    admin = await user('admin@test.dev') // the very first account becomes the admin
+    buyerA = await user('a@test.dev', { role: 'buyer' })
+    buyerB = await user('b@test.dev', { role: 'buyer' })
+    approved = await user('approved@test.dev', { role: 'buyer', approvedBuyer: true })
+    const p = await payload.find({
+      collection: 'producers',
+      where: { name: { equals: 'Abrar Keno' } },
+      overrideAccess: true,
+    })
+    producerId = p.docs[0].id as number
+    producerUser = await user('prod@test.dev', { role: 'producer', producer: producerId })
+  })
+  afterAll(async () => {
+    await payload?.destroy()
+  })
+
+  it('the first account is the admin, later ones keep their role', () => {
+    expect(admin.role).toBe('admin')
+    expect(buyerA.role).toBe('buyer')
+  })
+
+  it('seed: 4 lots, 6 sites, 1 post, and re-running adds nothing (no new audit rows either)', async () => {
+    expect([await count('lots'), await count('sites'), await count('posts'), await count('media')]).toEqual([
+      4, 6, 1, 6,
+    ])
+    const audit = await count('audit-log')
+    const { seed } = await import('../../src/seed')
+    await seed(payload)
+    expect([await count('lots'), await count('sites'), await count('posts'), await count('media')]).toEqual([
+      4, 6, 1, 6,
+    ])
+    expect(await count('audit-log')).toBe(audit)
+  })
+
+  it('Tokuma lots always have the producer as exporter of record and producer-set pricing', async () => {
+    const l = await payload.find({ collection: 'lots', where: { isTokuma: { equals: true } }, overrideAccess: true })
+    expect(l.totalDocs).toBe(2)
+    for (const lot of l.docs) {
+      expect(lot.exporterOfRecord).toBe('producer')
+      expect(lot.pricing).toBe('set-by-producer')
+      expect(lot.illustrative).toBe(true)
+    }
+  })
+
+  it('the public sees published lots only, and cannot publish without sign-off', async () => {
+    await payload.create({
+      collection: 'lots',
+      data: { lotId: 'DRAFT-1', name: 'Draft', process: 'Washed' },
+      overrideAccess: true,
+    } as never)
+    const anon = await payload.find({ collection: 'lots', overrideAccess: false, limit: 50 })
+    expect(anon.docs.map((x) => x.lotId).sort()).toEqual(['ATM-G1-W-01', 'TKM-AK-N-01', 'TKM-NAN-W-01', 'TLL-N-01'])
+    await expect(
+      payload.create({
+        collection: 'lots',
+        data: { lotId: 'BAD-1', name: 'Bad', process: 'Washed', signOffStatus: 'pending', published: true },
+        overrideAccess: true,
+      } as never),
+    ).rejects.toThrow()
+  })
+
+  it('producer names stay hidden until consent is on file and the producer is shown', async () => {
+    const anon = await payload.find({ collection: 'producers', overrideAccess: false })
+    expect(anon.totalDocs).toBe(0)
+    const lot = await payload.find({
+      collection: 'lots',
+      where: { lotId: { equals: 'TKM-AK-N-01' } },
+      depth: 1,
+      overrideAccess: false,
+    })
+    expect(JSON.stringify(lot.docs[0])).not.toContain('Abrar')
+    // showName without consent is switched off on save
+    const blocked = await payload.update({
+      collection: 'producers',
+      id: producerId,
+      data: { showName: true },
+      overrideAccess: true,
+    })
+    expect(blocked.showName).toBe(false)
+    await payload.update({
+      collection: 'producers',
+      id: producerId,
+      data: { consentOnFile: true, showName: true },
+      overrideAccess: true,
+    })
+    const shown = await payload.find({ collection: 'producers', overrideAccess: false })
+    expect(shown.docs.map((x) => x.name)).toEqual(['Abrar Keno'])
+    await payload.update({
+      collection: 'producers',
+      id: producerId,
+      data: { showName: false, consentOnFile: false },
+      overrideAccess: true,
+    })
+  })
+
+  it('EUDR polygons are visible to admins and approved buyers only', async () => {
+    const poly = {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [0, 0],
+          [0, 1],
+          [1, 1],
+          [0, 0],
+        ],
+      ],
+    }
+    const lot = await payload.create({
+      collection: 'lots',
+      data: {
+        lotId: 'EUDR-1',
+        name: 'EUDR',
+        process: 'Natural',
+        eudrPolygon: poly,
+        signOffStatus: 'approved',
+        published: true,
+      },
+      overrideAccess: true,
+    } as never)
+    const read = async (u?: U) =>
+      (await payload.findByID({ collection: 'lots', id: lot.id, ...(u ? as(u) : { overrideAccess: false }) })) as {
+        eudrPolygon?: unknown
+      }
+    expect((await read()).eudrPolygon).toBeUndefined()
+    expect((await read(buyerA)).eudrPolygon).toBeUndefined()
+    expect((await read(approved)).eudrPolygon).toEqual(poly)
+    expect((await read(admin)).eudrPolygon).toEqual(poly)
+  })
+
+  it('producers see their own unpublished lots and no one else’s', async () => {
+    const own = await payload.create({
+      collection: 'lots',
+      data: { lotId: 'OWN-1', name: 'Own', process: 'Washed', producer: producerId },
+      overrideAccess: true,
+    } as never)
+    const res = await payload.find({ collection: 'lots', ...as(producerUser), limit: 50 })
+    const ids = res.docs.map((x) => x.lotId)
+    expect(ids).toContain('OWN-1')
+    expect(ids).not.toContain('DRAFT-1')
+    await payload.delete({ collection: 'lots', id: own.id, overrideAccess: true })
+  })
+
+  it('sample requests: own data only, 5-sample cap, only available lots', async () => {
+    const lots = (
+      await payload.find({ collection: 'lots', where: { sampleAvailable: { equals: true } }, overrideAccess: true })
+    ).docs
+    expect(lots.length).toBe(3)
+    const base = { name: 'A', email: 'a@test.dev', country: 'DE' }
+    const ok = await payload.create({
+      collection: 'sample-requests',
+      data: { ...base, items: [{ lot: lots[0].id }, { lot: lots[1].id }] } as never,
+      ...as(buyerA),
+    })
+    expect(idOf((ok as { requester: unknown }).requester)).toBe(buyerA.id)
+    const noSample = (
+      await payload.find({ collection: 'lots', where: { lotId: { equals: 'TLL-N-01' } }, overrideAccess: true })
+    ).docs[0]
+    await expect(
+      payload.create({
+        collection: 'sample-requests',
+        data: { ...base, items: [{ lot: noSample.id }] } as never,
+        ...as(buyerA),
+      }),
+    ).rejects.toThrow(/sample/i)
+    await expect(
+      payload.create({
+        collection: 'sample-requests',
+        data: { ...base, items: [{ lot: lots[0].id }, { lot: lots[0].id }] } as never,
+        ...as(buyerA),
+      }),
+    ).rejects.toThrow()
+    await expect(
+      payload.create({
+        collection: 'sample-requests',
+        data: { ...base, items: Array.from({ length: 6 }, () => ({ lot: lots[0].id })) } as never,
+        ...as(buyerA),
+      }),
+    ).rejects.toThrow()
+    const mine = await payload.find({ collection: 'sample-requests', ...as(buyerA) })
+    const theirs = await payload.find({ collection: 'sample-requests', ...as(buyerB) })
+    const all = await payload.find({ collection: 'sample-requests', ...as(admin) })
+    expect([mine.totalDocs, theirs.totalDocs, all.totalDocs]).toEqual([1, 0, 1])
+    // a buyer cannot change their own request status
+    await expect(
+      payload.update({ collection: 'sample-requests', id: ok.id, data: { status: 'approved' }, ...as(buyerA) }),
+    ).rejects.toThrow()
+  })
+
+  it('visit requests: token is generated, hidden from the requester, and the request is private', async () => {
+    const v = await payload.create({
+      collection: 'visit-requests',
+      data: {
+        session: 'Washing station tour',
+        from: '2026-03-01',
+        to: '2026-03-03',
+        groupSize: 4,
+        name: 'A',
+        email: 'a@test.dev',
+      } as never,
+      ...as(buyerA),
+    })
+    const asBuyer = (await payload.findByID({ collection: 'visit-requests', id: v.id, ...as(buyerA) })) as {
+      icsToken?: string
+      status: string
+    }
+    expect(asBuyer.icsToken).toBeUndefined()
+    expect(asBuyer.status).toBe('pending')
+    const asAdmin = (await payload.findByID({ collection: 'visit-requests', id: v.id, ...as(admin) })) as {
+      icsToken?: string
+    }
+    expect(asAdmin.icsToken).toMatch(/^[0-9a-f]{48}$/)
+    expect((await payload.find({ collection: 'visit-requests', ...as(buyerB) })).totalDocs).toBe(0)
+    await expect(
+      payload.create({
+        collection: 'visit-requests',
+        data: {
+          session: 'x',
+          from: '2026-03-05',
+          to: '2026-03-01',
+          groupSize: 1,
+          name: 'A',
+          email: 'a@test.dev',
+        } as never,
+        ...as(buyerA),
+      }),
+    ).rejects.toThrow()
+  })
+
+  it('shipments and readings follow the buyer on the contract', async () => {
+    const lot = (await payload.find({ collection: 'lots', limit: 1, overrideAccess: true })).docs[0]
+    const contract = await payload.create({
+      collection: 'contracts',
+      data: { reference: 'C-1', buyer: buyerA.id, lots: [lot.id], status: 'active' },
+      overrideAccess: true,
+    })
+    const ship = await payload.create({
+      collection: 'shipments',
+      data: { deviceId: 'DEV-1', route: 'Djibouti to Hamburg', contract: contract.id },
+      overrideAccess: true,
+    })
+    await payload.create({
+      collection: 'readings',
+      data: { shipment: ship.id, at: '2026-03-01T00:00:00.000Z', temperatureC: 21.5, humidityRH: 55 },
+      overrideAccess: true,
+    })
+    expect((await payload.find({ collection: 'contracts', ...as(buyerA) })).totalDocs).toBe(1)
+    expect((await payload.find({ collection: 'contracts', ...as(buyerB) })).totalDocs).toBe(0)
+    expect((await payload.find({ collection: 'shipments', ...as(buyerA) })).totalDocs).toBe(1)
+    expect((await payload.find({ collection: 'shipments', ...as(buyerB) })).totalDocs).toBe(0)
+    expect((await payload.find({ collection: 'readings', ...as(buyerA) })).totalDocs).toBe(1)
+    expect((await payload.find({ collection: 'readings', ...as(buyerB) })).totalDocs).toBe(0)
+    await expect(payload.find({ collection: 'readings', overrideAccess: false })).rejects.toThrow(/not allowed/)
+  })
+
+  it('quote requests are private and quote files are never public', async () => {
+    const q = await payload.create({
+      collection: 'quote-requests',
+      data: { type: 'bag', email: 'a@test.dev', spec: '500 jute bags' } as never,
+      ...as(buyerA),
+    })
+    expect((await payload.find({ collection: 'quote-requests', ...as(buyerB) })).totalDocs).toBe(0)
+    expect((await payload.findByID({ collection: 'quote-requests', id: q.id, ...as(buyerA) })).id).toBe(q.id)
+    await expect(payload.find({ collection: 'quote-files', overrideAccess: false })).rejects.toThrow(/not allowed/)
+  })
+
+  it('posts: drafts are hidden; a post with legal review pending cannot be published', async () => {
+    await payload.create({ collection: 'posts', data: { slug: 'draft', title: 'Draft' }, overrideAccess: true })
+    const anon = await payload.find({ collection: 'posts', overrideAccess: false })
+    expect(anon.docs.map((p) => p.slug)).toEqual(['journal-opens-soon'])
+    await expect(
+      payload.create({
+        collection: 'posts',
+        data: { slug: 'ppwr', title: 'PPWR', legalReview: 'pending', published: true },
+        overrideAccess: true,
+      }),
+    ).rejects.toThrow()
+  })
+
+  it('audit log records lot edits with a diff, and cannot be edited through the API', async () => {
+    const lot = (
+      await payload.find({ collection: 'lots', where: { lotId: { equals: 'TLL-N-01' } }, overrideAccess: true })
+    ).docs[0]
+    await payload.update({
+      collection: 'lots',
+      id: lot.id,
+      data: { score: 85.5 },
+      req: { user: { ...admin, collection: 'users' } } as never,
+      overrideAccess: true,
+    })
+    const log = await payload.find({
+      collection: 'audit-log',
+      where: {
+        and: [
+          { collection: { equals: 'lots' } },
+          { docId: { equals: String(lot.id) } },
+          { action: { equals: 'update' } },
+        ],
+      },
+      overrideAccess: true,
+    })
+    expect(log.totalDocs).toBe(1)
+    expect(log.docs[0].diff).toEqual({ score: { from: 85.25, to: 85.5 } })
+    expect(idOf(log.docs[0].user)).toBe(admin.id)
+    await expect(
+      payload.create({
+        collection: 'audit-log',
+        data: { collection: 'x', docId: '1', action: 'create' },
+        ...as(admin),
+      }),
+    ).rejects.toThrow()
+    await expect(payload.delete({ collection: 'audit-log', id: log.docs[0].id, ...as(admin) })).rejects.toThrow()
+    await expect(payload.find({ collection: 'audit-log', ...as(buyerA) })).rejects.toThrow(/not allowed/)
+  })
+
+  it('site settings are public and subscribers are admin only', async () => {
+    const s = await payload.findGlobal({ slug: 'site-settings', overrideAccess: false })
+    expect(s.contactEmail).toBe('coffee@addisexporter.com')
+    await payload.create({ collection: 'subscribers', data: { email: 's@test.dev' }, overrideAccess: true })
+    await expect(payload.find({ collection: 'subscribers', overrideAccess: false })).rejects.toThrow(/not allowed/)
+    await expect(payload.find({ collection: 'subscribers', ...as(buyerA) })).rejects.toThrow(/not allowed/)
+  })
+})
