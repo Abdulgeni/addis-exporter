@@ -31,6 +31,7 @@ export async function submitQuoteRequest(
   send: Send = realSend,
   env: Env = process.env,
   now: Date = new Date(),
+  requester?: number | null,
 ): Promise<QuoteResult> {
   const stamp = now.getTime().toString(36)
   const ids: number[] = []
@@ -60,6 +61,7 @@ export async function submitQuoteRequest(
         files: ids,
         locale: input.locale,
         consentAt: now.toISOString(),
+        ...(requester ? { requester } : {}),
       },
     })
     const ref = `QR-${doc.id}`

@@ -112,7 +112,8 @@ describe('Producers consent rule', () => {
 })
 
 describe('Lots rules', () => {
-  const validateHook = (Lots as Col).hooks?.beforeValidate?.[0] as Fn
+  // [0] is the producer edit guard, which must see the caller's raw input first; the Tokuma rule is [1].
+  const validateHook = (Lots as Col).hooks?.beforeValidate?.[1] as Fn
   it('Tokuma lots always have the producer as exporter of record and producer-set pricing', () => {
     expect(
       validateHook({ data: { isTokuma: true, exporterOfRecord: 'addis-exporter', pricing: 'on-request' } }),

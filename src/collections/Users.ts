@@ -13,7 +13,15 @@ const isAdminOrSelf: Access = ({ req: { user } }) => {
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  auth: true,
+  auth: {
+    // Five wrong passwords lock the account for ten minutes (the same numbers Payload defaults to, written down so
+    // they are a decision and not an accident). Sessions last two hours. The cookie is HttpOnly and SameSite=Lax,
+    // so a page on another site cannot make the browser send it with a change request; Secure whenever the site is https.
+    maxLoginAttempts: 5,
+    lockTime: 10 * 60 * 1000,
+    tokenExpiration: 2 * 60 * 60,
+    cookies: { sameSite: 'Lax', secure: (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://') },
+  },
   admin: { useAsTitle: 'email', defaultColumns: ['email', 'name', 'role'] },
   access: {
     admin: ({ req: { user } }) => user?.role === 'admin',

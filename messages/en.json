@@ -727,5 +727,166 @@
       "title": "Ask about a Trace IQ unit",
       "lead": "Tell us about your shipments and the team replies by email. This is a request, not an order."
     }
+  },
+  "portal": {
+    "signIn": {
+      "title": "Sign in",
+      "text": "Buyers and producers sign in here. Accounts are created by Addis Exporter staff once an agreement is in place.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "busy": "Signing in...",
+      "wrong": "The email or password is not right. Check both and try again.",
+      "locked": "Too many wrong attempts. This account is locked for ten minutes.",
+      "network": "The sign-in could not be sent. Check your connection and try again.",
+      "noAccount": "No account yet?",
+      "contact": "Contact us"
+    },
+    "session": {
+      "as": "Signed in as {name}",
+      "role": {
+        "buyer": "Buyer",
+        "producer": "Producer",
+        "admin": "Staff"
+      },
+      "out": "Sign out",
+      "outBusy": "Signing out..."
+    },
+    "admin": {
+      "text": "Staff accounts manage buyers, producers, contracts and shipments in the admin area.",
+      "link": "Open the admin area"
+    },
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "completed": "Completed",
+      "planned": "Planned",
+      "in-transit": "In transit",
+      "delivered": "Delivered",
+      "pending": "Pending",
+      "approved": "Approved",
+      "declined": "Declined",
+      "available": "Available",
+      "reserved": "Reserved",
+      "sold": "Sold"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "buyer": {
+      "contracts": {
+        "title": "Contracts",
+        "empty": "No contracts yet. Staff add a contract once the terms are signed.",
+        "ref": "Reference",
+        "status": "Status",
+        "lots": "Lots",
+        "count": "{count, plural, one {# lot} other {# lots}}"
+      },
+      "shipments": {
+        "title": "Shipments and container telemetry",
+        "empty": "No shipments yet.",
+        "device": "Device",
+        "route": "Route",
+        "status": "Status",
+        "latest": "Latest reading",
+        "none": "No readings yet",
+        "open": "Open readings",
+        "openFor": "Open readings for device {device}"
+      },
+      "samples": {
+        "title": "Sample requests",
+        "empty": "No sample requests are linked to this account. Requests you send while signed in appear here.",
+        "ref": "Reference",
+        "date": "Sent",
+        "status": "Status",
+        "items": "Samples",
+        "count": "{count, plural, one {# sample} other {# samples}}"
+      },
+      "visits": {
+        "title": "Visit requests",
+        "empty": "No visit requests are linked to this account. Requests you send while signed in appear here.",
+        "ref": "Reference",
+        "date": "Sent",
+        "status": "Status",
+        "session": "Session",
+        "confirmed": "Confirmed date",
+        "notYet": "Not confirmed yet"
+      },
+      "quotes": {
+        "title": "Quote requests",
+        "empty": "No quote requests are linked to this account. Requests you send while signed in appear here.",
+        "ref": "Reference",
+        "date": "Sent",
+        "status": "Status",
+        "type": "Type"
+      }
+    },
+    "shipment": {
+      "back": "All shipments",
+      "title": "Shipment {device}",
+      "route": "Route",
+      "contract": "Contract",
+      "status": "Status",
+      "summary": "Summary",
+      "count": "Readings",
+      "period": "Period (Addis Ababa time)",
+      "temperature": "Temperature",
+      "humidity": "Relative humidity",
+      "min": "Lowest",
+      "max": "Highest",
+      "latest": "Latest",
+      "position": "Last known position",
+      "noPosition": "The device has not sent a position yet.",
+      "empty": "No readings yet. They appear here as soon as the device reports.",
+      "liveNote": "[PLACEHOLDER — client to confirm the data arrangement with Ecotact]",
+      "chartTemp": "Temperature over time",
+      "chartHum": "Relative humidity over time",
+      "chartDesc": "{count, plural, one {# reading} other {# readings}}, between {min} and {max}. Latest {latest}.",
+      "table": "Show the latest readings",
+      "tableNote": "The {count} most recent readings. Download the CSV for all of them.",
+      "time": "Time (EAT)",
+      "csv": "Download CSV",
+      "csvBusy": "Preparing...",
+      "csvDone": "Saved {count} readings.",
+      "csvError": "The readings could not be loaded. Try again.",
+      "truncated": "Showing the first {max} readings only. Contact us for the full set."
+    },
+    "producer": {
+      "profile": {
+        "title": "Your producer record",
+        "name": "Name",
+        "collective": "Collective",
+        "nameShown": "Name shown publicly",
+        "consent": "Consent on file",
+        "note": "Consent and public naming are managed by Addis Exporter staff. [PLACEHOLDER — client to confirm whether producers may change this themselves]"
+      },
+      "none": "This account is not linked to a producer record yet. Ask Addis Exporter staff to link it.",
+      "lots": {
+        "title": "Your lots",
+        "empty": "No lots are linked to your producer record yet.",
+        "lot": "Lot",
+        "process": "Process",
+        "score": "Score",
+        "bags": "Bags",
+        "status": "Availability",
+        "live": "Public",
+        "signoff": "Sign-off",
+        "hint": "You can update the number of bags and the availability. Everything else is set by Addis Exporter staff, and every change is logged."
+      },
+      "edit": {
+        "bags": "Bags",
+        "bagsFor": "Bags for lot {lot}",
+        "status": "Availability",
+        "statusFor": "Availability for lot {lot}",
+        "save": "Save",
+        "saving": "Saving...",
+        "saved": "Saved.",
+        "error": "The change could not be saved. Check the numbers and try again.",
+        "forbidden": "This account may not change that lot."
+      },
+      "bookings": {
+        "title": "Bookings",
+        "text": "[PLACEHOLDER — client to confirm how buyer visits and sample bookings are shown to producers]"
+      }
+    }
   }
 }

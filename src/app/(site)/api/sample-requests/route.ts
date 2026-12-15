@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import { allow, clientKey } from '@/lib/rate-limit'
 import { SampleRequestSchema } from '@/lib/sample-request'
 import { submitSampleRequest } from '@/lib/sample-request-service'
+import { sessionUser } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,7 +27,9 @@ export async function POST(req: Request) {
   if (parsed.data.website) return json({ ok: true, ref: 'SR-0', mailSent: false })
 
   try {
-    const result = await submitSampleRequest(await getPayload({ config }), parsed.data)
+    const payload = await getPayload({ config })
+    const me = await sessionUser(payload, req.headers)
+    const result = await submitSampleRequest(payload, parsed.data, undefined, undefined, me?.id)
     return result.ok ? json(result) : json({ ok: false, error: result.error }, 422)
   } catch {
     return json({ ok: false, error: 'generic' }, 500)

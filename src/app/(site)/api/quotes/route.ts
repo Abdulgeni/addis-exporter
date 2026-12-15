@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import { fieldsFromForm, QuoteFieldsSchema } from '@/lib/quote-request'
 import { type QuoteUpload, submitQuoteRequest } from '@/lib/quote-service'
 import { allow, clientKey } from '@/lib/rate-limit'
+import { sessionUser } from '@/lib/session'
 import { cleanUpload, MAX_FILE_BYTES, MAX_FILES, MAX_TOTAL_BYTES } from '@/lib/upload-check'
 
 export const dynamic = 'force-dynamic'
@@ -50,7 +51,9 @@ export async function POST(req: Request) {
   }
 
   try {
-    return json(await submitQuoteRequest(await getPayload({ config }), parsed.data, uploads))
+    const payload = await getPayload({ config })
+    const me = await sessionUser(payload, req.headers)
+    return json(await submitQuoteRequest(payload, parsed.data, uploads, undefined, undefined, undefined, me?.id))
   } catch {
     return json({ ok: false, error: 'generic' }, 500)
   }

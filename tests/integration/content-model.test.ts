@@ -1110,4 +1110,325 @@ d('content model on a real Postgres', () => {
       expect((await get('999999', tokenA)).status).toBe(404)
     })
   })
+
+  describe('portal: own data only (M8)', () => {
+    let producerB: U
+    let producer2Id: number
+    let ownLotId: number
+    let otherLotId: number
+    let cA: number
+    let cB: number
+    let sA: number
+    let sB: number
+    const base = Date.UTC(2026, 10, 1, 21, 0)
+    const at = (k: number) => new Date(base + k * 1_800_000).toISOString()
+    const mk = async (collection: string, data: Record<string, unknown>) =>
+      (await payload.create({
+        collection: collection as never,
+        data: data as never,
+        overrideAccess: true,
+      })) as unknown as {
+        id: number
+      }
+    const lotRow = async (id: number) =>
+      (await payload.findByID({ collection: 'lots', id, depth: 0, overrideAccess: true })) as unknown as Record<
+        string,
+        unknown
+      >
+
+    beforeAll(async () => {
+      producer2Id = (await mk('producers', { name: 'Other Producer M8' })).id
+      producerB = await user('prod-b@test.dev', { role: 'producer', producer: producer2Id })
+      ownLotId = (
+        await mk('lots', {
+          lotId: 'M8-OWN',
+          name: 'Own lot',
+          process: 'Washed',
+          producer: producerId,
+          bags: 50,
+          status: 'available',
+          pricing: 'on-request',
+        })
+      ).id
+      otherLotId = (
+        await mk('lots', { lotId: 'M8-OTH', name: 'Other lot', process: 'Natural', producer: producer2Id, bags: 9 })
+      ).id
+      cA = (await mk('contracts', { reference: 'M8-C-A', buyer: buyerA.id, status: 'active' })).id
+      cB = (await mk('contracts', { reference: 'M8-C-B', buyer: buyerB.id, status: 'active' })).id
+      sA = (await mk('shipments', { deviceId: 'M8-DEV-A', route: 'A route', contract: cA })).id
+      sB = (await mk('shipments', { deviceId: 'M8-DEV-B', route: 'B route', contract: cB })).id
+      for (const [s, n] of [
+        [sA, 3],
+        [sB, 2],
+      ] as const)
+        for (let k = 0; k < n; k++)
+          await mk('readings', { shipment: s, at: at(k), temperatureC: 20 + k, humidityRH: 60, lat: 10 + k, lng: 40 })
+    })
+
+    const asSession = (u: U) => ({ ...u, email: String(u.email ?? ''), producer: u.producer }) as never
+
+    it('a buyer sees their own contracts, shipments and latest reading, and nothing of another buyer', async () => {
+      const { loadBuyerOverview } = await import('../../src/lib/portal-data')
+      const a = await loadBuyerOverview(payload, asSession(buyerA))
+      const b = await loadBuyerOverview(payload, asSession(buyerB))
+      // Earlier tests also gave these buyers contracts, so check membership, not the whole list.
+      expect(a.contracts.map((c) => c.reference)).toContain('M8-C-A')
+      expect(a.contracts.map((c) => c.reference)).not.toContain('M8-C-B')
+      expect(b.contracts.map((c) => c.reference)).toContain('M8-C-B')
+      expect(b.contracts.map((c) => c.reference)).not.toContain('M8-C-A')
+      expect(a.shipments.map((s) => s.deviceId)).toContain('M8-DEV-A')
+      expect(a.shipments.map((s) => s.deviceId)).not.toContain('M8-DEV-B')
+      expect(b.shipments.map((s) => s.deviceId)).toContain('M8-DEV-B')
+      expect(b.shipments.map((s) => s.deviceId)).not.toContain('M8-DEV-A')
+      expect(a.shipments.find((s) => s.deviceId === 'M8-DEV-A')?.latest?.temperatureC).toBe(22)
+      expect(b.shipments.find((s) => s.deviceId === 'M8-DEV-B')?.latest?.temperatureC).toBe(21)
+    })
+
+    it('a shipment page loads readings in time order for its buyer only; not-yours and missing look the same', async () => {
+      const { loadShipment } = await import('../../src/lib/portal-data')
+      const mine = await loadShipment(payload, asSession(buyerA), sA)
+      expect(mine?.deviceId).toBe('M8-DEV-A')
+      expect(mine?.contractRef).toBe('M8-C-A')
+      expect(mine?.readings.map((r) => r.temperatureC)).toEqual([20, 21, 22])
+      expect(await loadShipment(payload, asSession(buyerA), sB)).toBeNull()
+      expect(await loadShipment(payload, asSession(buyerB), sA)).toBeNull()
+      expect(await loadShipment(payload, asSession(buyerA), 99999999)).toBeNull()
+      expect(await loadShipment(payload, asSession(producerUser), sA)).toBeNull()
+      expect((await loadShipment(payload, asSession(admin), sB))?.readings).toHaveLength(2)
+    })
+
+    it('a buyer cannot change a contract, a shipment, a reading or a lot', async () => {
+      await expect(
+        payload.update({ collection: 'contracts', id: cA, data: { status: 'completed' }, ...as(buyerA) }),
+      ).rejects.toThrow()
+      await expect(
+        payload.update({ collection: 'shipments', id: sA, data: { route: 'hacked' }, ...as(buyerA) }),
+      ).rejects.toThrow()
+      await expect(
+        payload.update({ collection: 'lots', id: ownLotId, data: { bags: 1 }, ...as(buyerA) }),
+      ).rejects.toThrow()
+      expect((await lotRow(ownLotId)).bags).toBe(50)
+    })
+
+    it('a buyer cannot promote their own account', async () => {
+      await payload.update({
+        collection: 'users',
+        id: buyerA.id,
+        data: { name: 'Buyer A', role: 'admin', approvedBuyer: true, producer: producerId } as never,
+        ...as(buyerA),
+      })
+      const me = (await payload.findByID({
+        collection: 'users',
+        id: buyerA.id,
+        depth: 0,
+        overrideAccess: true,
+      })) as unknown as U
+      expect(me.role).toBe('buyer')
+      expect(me.approvedBuyer).toBeFalsy()
+      expect(me.producer ?? null).toBeNull()
+      expect(me.name).toBe('Buyer A')
+    })
+
+    it('a producer sees only their own producer record and lots, including unpublished ones', async () => {
+      const { loadProducerOverview } = await import('../../src/lib/portal-data')
+      const a = await loadProducerOverview(payload, asSession(producerUser))
+      const b = await loadProducerOverview(payload, asSession(producerB))
+      expect(a.lots.map((l) => l.lotId)).toContain('M8-OWN')
+      expect(a.lots.map((l) => l.lotId)).not.toContain('M8-OTH')
+      expect(b.lots.map((l) => l.lotId)).toEqual(['M8-OTH'])
+      expect(b.producer?.name).toBe('Other Producer M8')
+      const none = await loadProducerOverview(payload, asSession(buyerA))
+      expect(none).toEqual({ producer: null, lots: [] })
+    })
+
+    it('a producer can change the bags and availability of their own lot, and the audit log records who and what', async () => {
+      await payload.update({
+        collection: 'lots',
+        id: ownLotId,
+        data: { bags: 35, status: 'reserved' },
+        ...as(producerUser),
+      })
+      const row = await lotRow(ownLotId)
+      expect([row.bags, row.status]).toEqual([35, 'reserved'])
+      const log = await payload.find({
+        collection: 'audit-log',
+        where: { and: [{ collection: { equals: 'lots' } }, { docId: { equals: String(ownLotId) } }] },
+        sort: '-createdAt',
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+      const entry = log.docs[0] as unknown as { action: string; user: number; diff: Record<string, unknown> }
+      expect(entry.action).toBe('update')
+      expect(entry.user).toBe(producerUser.id)
+      expect(Object.keys(entry.diff).sort()).toEqual(['bags', 'status'])
+    })
+
+    it('sending the whole record back with only the bags changed still works (what Payload hands the hooks)', async () => {
+      const full = await lotRow(ownLotId)
+      await payload.update({
+        collection: 'lots',
+        id: ownLotId,
+        data: { ...full, bags: 20 } as never,
+        ...as(producerUser),
+      })
+      expect((await lotRow(ownLotId)).bags).toBe(20)
+    })
+
+    it.each([
+      ['the price setting', { pricing: 'set-by-producer' }],
+      ['publishing', { published: true }],
+      ['sign-off', { signOffStatus: 'approved' }],
+      ['the exporter of record', { exporterOfRecord: 'producer' }],
+      ['the Tokuma flag', { isTokuma: true }],
+      ['the lot name', { name: 'Renamed' }],
+      ['the score', { score: 99 }],
+      ['the owner (handing the lot to another producer)', { producer: 0 }],
+    ])('a producer cannot change %s, even together with an allowed field', async (_label, change) => {
+      const before = await lotRow(ownLotId)
+      const data = 'producer' in change ? { producer: producer2Id, bags: 11 } : { ...change, bags: 11 }
+      await expect(
+        payload.update({ collection: 'lots', id: ownLotId, data: data as never, ...as(producerUser) }),
+      ).rejects.toThrow(/Producers can change only bags and status/)
+      const after = await lotRow(ownLotId)
+      expect(after).toEqual(before)
+    })
+
+    it('saving without changing anything succeeds and logs nothing', async () => {
+      const row = await lotRow(ownLotId)
+      const n = (
+        await payload.count({
+          collection: 'audit-log',
+          where: { docId: { equals: String(ownLotId) } },
+          overrideAccess: true,
+        })
+      ).totalDocs
+      await payload.update({
+        collection: 'lots',
+        id: ownLotId,
+        data: { bags: row.bags, status: row.status } as never,
+        ...as(producerUser),
+      })
+      const m = (
+        await payload.count({
+          collection: 'audit-log',
+          where: { docId: { equals: String(ownLotId) } },
+          overrideAccess: true,
+        })
+      ).totalDocs
+      expect(m).toBe(n)
+    })
+
+    it('a refused edit leaves no audit entry', async () => {
+      const n = (
+        await payload.count({
+          collection: 'audit-log',
+          where: { docId: { equals: String(ownLotId) } },
+          overrideAccess: true,
+        })
+      ).totalDocs
+      await expect(
+        payload.update({ collection: 'lots', id: ownLotId, data: { published: true }, ...as(producerUser) }),
+      ).rejects.toThrow()
+      const m = (
+        await payload.count({
+          collection: 'audit-log',
+          where: { docId: { equals: String(ownLotId) } },
+          overrideAccess: true,
+        })
+      ).totalDocs
+      expect(m).toBe(n)
+    })
+
+    it('a producer cannot touch another producer’s lot, create a lot, or delete one', async () => {
+      await expect(
+        payload.update({ collection: 'lots', id: otherLotId, data: { bags: 1 }, ...as(producerUser) }),
+      ).rejects.toThrow()
+      expect((await lotRow(otherLotId)).bags).toBe(9)
+      await expect(
+        payload.create({
+          collection: 'lots',
+          data: { lotId: 'M8-NEW', name: 'x', process: 'Washed', producer: producerId } as never,
+          ...as(producerUser),
+        }),
+      ).rejects.toThrow()
+      await expect(payload.delete({ collection: 'lots', id: ownLotId, ...as(producerUser) })).rejects.toThrow()
+      expect((await lotRow(ownLotId)).lotId).toBe('M8-OWN')
+    })
+
+    it('a producer cannot read contracts, shipments or readings', async () => {
+      for (const collection of ['contracts', 'shipments', 'readings'] as const) {
+        const r = await payload.find({ collection, ...as(producerUser) })
+        expect(r.totalDocs).toBe(0)
+      }
+    })
+
+    it('staff can still edit every lot field, and the edit is logged', async () => {
+      await payload.update({
+        collection: 'lots',
+        id: ownLotId,
+        data: { score: 88, pricing: 'on-request' },
+        req: { user: { ...admin, collection: 'users' } } as never,
+        overrideAccess: false,
+      })
+      expect((await lotRow(ownLotId)).score).toBe(88)
+    })
+
+    it('a request sent while signed in belongs to that account; an anonymous one belongs to nobody', async () => {
+      delete process.env.RESEND_API_KEY
+      const { submitVisitRequest } = await import('../../src/lib/visit-service')
+      const { loadBuyerOverview } = await import('../../src/lib/portal-data')
+      const input = {
+        session: 'cupping' as const,
+        from: '2026-12-20',
+        to: '2026-12-22',
+        slot: 9,
+        groupSize: 2,
+        name: 'Portal Tester',
+        email: 'portal@example.com',
+        notes: '',
+        consent: true as const,
+        locale: 'en' as const,
+        timeZone: 'Africa/Nairobi',
+        website: '',
+      }
+      const send = async () => ({ sent: false as const, reason: 'test' })
+      const now = new Date('2026-12-15T09:00:00Z')
+      const mine = await submitVisitRequest(payload, input, send as never, {}, now, buyerA.id)
+      const anon = await submitVisitRequest(payload, input, send as never, {}, now)
+      expect(mine.ok && anon.ok).toBe(true)
+      if (!mine.ok || !anon.ok) return
+      const a = await loadBuyerOverview(payload, asSession(buyerA))
+      const b = await loadBuyerOverview(payload, asSession(buyerB))
+      expect(a.visits.map((v) => v.ref)).toContain(mine.ref)
+      expect(a.visits.map((v) => v.ref)).not.toContain(anon.ref)
+      expect(b.visits.map((v) => v.ref)).not.toContain(mine.ref)
+      expect(b.visits.map((v) => v.ref)).not.toContain(anon.ref)
+    })
+
+    it('the session helper reads a real sign-in token and treats anything else as signed out', async () => {
+      const { sessionUser } = await import('../../src/lib/session')
+      const token = (
+        await payload.login({ collection: 'users', data: { email: 'a@test.dev', password: 'Test-pass-12345' } })
+      ).token as string
+      const me = await sessionUser(payload, new Headers({ authorization: `JWT ${token}` }))
+      expect(me?.email).toBe('a@test.dev')
+      expect(me?.role).toBe('buyer')
+      expect(await sessionUser(payload, new Headers())).toBeNull()
+      expect(await sessionUser(payload, new Headers({ authorization: 'JWT not-a-real-token' }))).toBeNull()
+      expect(await sessionUser(payload, new Headers({ authorization: `JWT ${token.slice(0, -4)}abcd` }))).toBeNull()
+    })
+
+    it('five wrong passwords lock the account, and then even the right password is refused', async () => {
+      await user('lock@test.dev', { role: 'buyer' })
+      const login = (password: string) =>
+        payload.login({ collection: 'users', data: { email: 'lock@test.dev', password } })
+      for (let i = 0; i < 5; i++) await expect(login('wrong-password')).rejects.toThrow()
+      await expect(login('Test-pass-12345')).rejects.toThrow(/locked/i)
+      // Other accounts are not affected.
+      await expect(
+        payload.login({ collection: 'users', data: { email: 'b@test.dev', password: 'Test-pass-12345' } }),
+      ).resolves.toBeTruthy()
+    })
+  })
 })

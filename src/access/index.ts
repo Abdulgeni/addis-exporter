@@ -42,6 +42,15 @@ export const lotRead: Access = ({ req }) => {
   return published
 }
 
+/** Lots: admins edit anything; a producer can edit only their own lots, and a hook limits which fields. */
+export const lotUpdate: Access = ({ req }) => {
+  const u = userOf(req)
+  if (u?.role === 'admin') return true
+  const pid = idOf(u?.producer)
+  if (u?.role === 'producer' && pid != null) return { producer: { equals: pid } } as Where
+  return false
+}
+
 /** Producer names and photos are public only when consent is on file AND the producer chose to show them. */
 export const producerRead: Access = ({ req }) => {
   const u = userOf(req)

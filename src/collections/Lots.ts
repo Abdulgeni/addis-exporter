@@ -1,6 +1,7 @@
 import type { CollectionConfig, Validate } from 'payload'
-import { eudrRead, isAdmin, lotRead } from '@/access'
+import { eudrRead, isAdmin, lotRead, lotUpdate } from '@/access'
 import { auditAfterChange, auditAfterDelete } from '@/hooks/audit'
+import { producerLotGuard } from '@/hooks/lot-guard'
 import { FLAVOUR_AXES, LOT_STATUSES, PROCESSES, SIGN_OFF } from '@/lib/constants'
 
 const publishNeedsSignOff: Validate<boolean | null | undefined, unknown, { signOffStatus?: string }> = (
@@ -12,9 +13,10 @@ const publishNeedsSignOff: Validate<boolean | null | undefined, unknown, { signO
 export const Lots: CollectionConfig = {
   slug: 'lots',
   admin: { useAsTitle: 'lotId', defaultColumns: ['lotId', 'process', 'score', 'status', 'published'] },
-  access: { read: lotRead, create: isAdmin, update: isAdmin, delete: isAdmin },
+  access: { read: lotRead, create: isAdmin, update: lotUpdate, delete: isAdmin },
   hooks: {
     beforeValidate: [
+      producerLotGuard,
       ({ data }) => {
         if (!data) return data
         // Tokuma lots: the producer is exporter of record and sets the price (brief, global rules).

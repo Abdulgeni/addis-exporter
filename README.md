@@ -44,13 +44,19 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
   `S3_*` settings (see `.env.example`, Cloudflare R2 with a private bucket) before going live, or uploads are lost.
   New database migration: run `pnpm migrate`. New packages: `@payloadcms/storage-s3`, `fast-xml-parser`.
   Placeholders for the client: ink colours, bag sizes, liner options and the privacy wording.
-- Phase 4, module M7 (this build): Trace IQ. `/tools/trace-iq` is an interactive demo of a simulated voyage from
+- Phase 4, module M7: Trace IQ. `/tools/trace-iq` is an interactive demo of a simulated voyage from
   Addis Ababa (4 destination ports, 30, 60 or 90 days, up to 4,320 readings, three scenarios), with a route map,
   temperature and humidity charts, adjustable limits, a breach list, a daily table as the text alternative, and a CSV
   copy or download. It is clearly labelled as simulated. Real device data has a signed webhook,
   `POST /api/trace-iq/webhook` (set `TRACE_IQ_WEBHOOK_SECRET`; the format is provisional until Ecotact confirms it,
   see `docs/TRACE-IQ-WEBHOOK.md`), and a buyer-only reading endpoint, `GET /api/shipments/<id>/readings`.
   New database migration (a unique index): run `pnpm migrate`.
+- Phase 4, module M8 (this build): the portal. `/portal` is a sign-in for buyers and producers. A buyer sees their own
+  contracts, shipments (with the Trace IQ readings as charts, a summary and a CSV) and the requests they sent while
+  signed in. A producer sees their own lots and may change bags and availability only; every change is audit-logged.
+  Everyone else's data is invisible by rule, not just by page (tested by signing in as each role). Accounts are made
+  by staff in `/admin`. Sign-in locks after five wrong passwords. No database migration. To see it working:
+  `PORTAL_DEMO=add pnpm seed:portal-demo` on a development database (see `docs/PORTAL.md`).
 
 ## Requirements
 

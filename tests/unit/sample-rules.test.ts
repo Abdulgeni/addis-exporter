@@ -51,4 +51,32 @@ describe('shallowDiff', () => {
     expect(shallowDiff({ a: 1 }, { a: 1, c: 3 })).toEqual({ c: { from: null, to: 3 } })
     expect(shallowDiff({ a: 1 }, { a: 1 })).toEqual({})
   })
+  it('does not call a filled-in relationship a change: an id and the same record are the same producer', () => {
+    const producer = { id: 1, name: 'Abrar', createdAt: 'x', updatedAt: 'y' }
+    expect(shallowDiff({ producer: 1 }, { producer: producer })).toEqual({})
+    expect(
+      shallowDiff(
+        { lots: [1, 2] },
+        {
+          lots: [
+            { ...producer, id: 1 },
+            { ...producer, id: 2 },
+          ],
+        },
+      ),
+    ).toEqual({})
+    expect(shallowDiff({ producer: 1 }, { producer: { ...producer, id: 2 } })).toEqual({
+      producer: { from: 1, to: 2 },
+    })
+  })
+  it('does not call a missing value a change from null, but still sees a value appear', () => {
+    expect(shallowDiff({ a: null }, {})).toEqual({})
+    expect(shallowDiff({}, { a: null })).toEqual({})
+    expect(shallowDiff({}, { a: 0 })).toEqual({ a: { from: null, to: 0 } })
+  })
+  it('still catches an edit inside an array row, even though each row has its own id', () => {
+    const before = { notes: [{ id: 'r1', note: 'cocoa' }] }
+    const after = { notes: [{ id: 'r1', note: 'jasmine' }] }
+    expect(Object.keys(shallowDiff(before, after))).toEqual(['notes'])
+  })
 })

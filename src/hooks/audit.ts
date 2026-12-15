@@ -3,15 +3,24 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
 type Doc = Record<string, unknown>
 const SKIP = new Set(['updatedAt', 'createdAt', 'id'])
 
+// The record Payload hands back after a save may have its relationships filled in (a whole producer object) while the
+// copy from before holds only the id. Both mean "the same producer", so compare ids, and treat missing and null alike.
+function plain(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(plain)
+  // A filled-in record has an id and timestamps. A row of an array field has an id too, but no timestamps, and its text must still be compared.
+  if (v && typeof v === 'object' && 'id' in v && 'createdAt' in v) return (v as { id: unknown }).id
+  return v ?? null
+}
+
 /** Shallow, field-level diff; values are compared as JSON so nested edits are caught. */
 export function shallowDiff(before: Doc | undefined, after: Doc | undefined) {
   const out: Record<string, { from: unknown; to: unknown }> = {}
   const keys = new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})])
   for (const k of keys) {
     if (SKIP.has(k)) continue
-    const a = before?.[k]
-    const b = after?.[k]
-    if (JSON.stringify(a) !== JSON.stringify(b)) out[k] = { from: a ?? null, to: b ?? null }
+    const a = plain(before?.[k])
+    const b = plain(after?.[k])
+    if (JSON.stringify(a) !== JSON.stringify(b)) out[k] = { from: a, to: b }
   }
   return out
 }

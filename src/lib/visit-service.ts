@@ -29,6 +29,7 @@ export async function submitVisitRequest(
   send: Send = realSend,
   env: Env = process.env,
   now: Date = new Date(),
+  requester?: number | null,
 ): Promise<VisitSubmitResult> {
   const problem = checkVisitDates(input.from, input.to, now)
   if (problem) return { ok: false, error: 'dates', detail: problem }
@@ -48,6 +49,7 @@ export async function submitVisitRequest(
       locale: input.locale,
       timeZone: input.timeZone,
       consentAt: now.toISOString(),
+      ...(requester ? { requester } : {}),
     },
   })
   const ref = `VR-${doc.id}`

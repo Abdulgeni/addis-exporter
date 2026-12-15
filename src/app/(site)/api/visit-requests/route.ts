@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { allow, clientKey } from '@/lib/rate-limit'
+import { sessionUser } from '@/lib/session'
 import { VisitRequestSchema } from '@/lib/visit-request'
 import { submitVisitRequest } from '@/lib/visit-service'
 
@@ -26,7 +27,9 @@ export async function POST(req: Request) {
   if (parsed.data.website) return json({ ok: true, ref: 'VR-0', icsPath: '', mailSent: false })
 
   try {
-    const result = await submitVisitRequest(await getPayload({ config }), parsed.data)
+    const payload = await getPayload({ config })
+    const me = await sessionUser(payload, req.headers)
+    const result = await submitVisitRequest(payload, parsed.data, undefined, undefined, undefined, me?.id)
     return result.ok ? json(result) : json({ ok: false, error: result.error, detail: result.detail }, 422)
   } catch {
     return json({ ok: false, error: 'generic' }, 500)

@@ -16,6 +16,7 @@ export async function submitSampleRequest(
   input: SampleRequestInput,
   send: (m: Mail) => Promise<MailResult> = realSend,
   env: Record<string, string | undefined> = process.env,
+  requester?: number | null,
 ): Promise<SubmitResult> {
   const found = await payload.find({
     collection: 'lots',
@@ -44,6 +45,7 @@ export async function submitSampleRequest(
       locale: input.locale,
       consentAt: new Date().toISOString(),
       items,
+      ...(requester ? { requester } : {}),
     },
   })
   const ref = `SR-${doc.id}`
