@@ -14,7 +14,9 @@
   --color-mist: #e9efe7;
   --color-brand: #1d3b19;
   --font-serif: "Fraunces Variable", "Noto Serif Ethiopic Variable", Georgia, serif;
-  --font-sans: "Inter Variable", "Noto Sans Ethiopic Variable", system-ui, sans-serif;
+  /* Installed Ethiopic fonts come before the web font: most phones and PCs have one, so they skip a 200 KB download. */
+  --font-sans:
+    "Inter Variable", "Nirmala UI", "Kefa", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", system-ui, sans-serif;
 }
 
 @layer base {
@@ -42,5 +44,144 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ---- Home film ------------------------------------------------------------------------------
+   Default: a stacked list (works without JavaScript, on phones and with reduced motion).
+   With JavaScript on larger screens the section gets .is-film: the stage is pinned and slides cross-fade. */
+.film-list {
+  display: grid;
+  gap: 3rem;
+  margin: 0 auto;
+  max-width: 1240px;
+  padding: 0 1rem 4rem;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .film-list {
+    padding-inline: 5vw;
+  }
+}
+.film-fig {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+.film-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.film-caption {
+  padding-top: 1.25rem;
+}
+.film-dots {
+  display: none;
+}
+.film-device {
+  display: block;
+  width: 100%;
+  margin-top: 0.75rem;
+  border-radius: 0.75rem;
+  background: #000;
+}
+
+@media (min-width: 768px) {
+  .film.is-film .film-stage {
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .film.is-film .film-list {
+    display: block;
+    height: 100%;
+    max-width: none;
+    padding: 0;
+  }
+  .film.is-film .film-slide {
+    position: absolute;
+    inset: 0;
+  }
+  .film.is-film .film-fig {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+  }
+  .film.is-film .film-fig img {
+    height: 100%;
+    object-fit: cover;
+  }
+  .film.is-film .film-slide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(12 38 33 / 0.92), rgb(12 38 33 / 0.25) 55%, transparent);
+    pointer-events: none;
+  }
+  .film.is-film .film-caption {
+    position: absolute;
+    z-index: 1;
+    left: max(5vw, calc((100vw - 1240px) / 2));
+    right: 5vw;
+    bottom: 9vh;
+    padding: 0;
+  }
+  .film.is-film .film-device {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    width: min(46vw, 560px);
+    margin: 0;
+    transform: translate(-50%, -62%);
+    border: 1px solid rgb(217 182 110 / 0.5);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
+  }
+  .film.is-film .film-dots {
+    position: absolute;
+    z-index: 2;
+    right: 2.5vw;
+    top: 50%;
+    display: grid;
+    gap: 10px;
+    transform: translateY(-50%);
+  }
+  .film.is-film .film-dots span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgb(233 239 231 / 0.35);
+  }
+  .film.is-film .film-dots span[aria-current] {
+    background: var(--color-gold-d);
+  }
+}
+
+/* The language switcher shows the Amharic name on every page. Installed Ethiopic fonts are used first, so English
+   and Afaan Oromoo visitors do not download the 200 KB Ethiopic web font just for this one label. */
+.ethiopic-system {
+  font-family: "Nirmala UI", "Kefa", "Abyssinica SIL", "Noto Sans Ethiopic", system-ui, sans-serif;
+}
+
+/* Space is reserved for a picture before it is fetched, so nothing jumps when it arrives. */
+.film-ph {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ars);
+  background: rgb(233 239 231 / 0.06);
+}
+@media (min-width: 701px) {
+  .film-ph {
+    aspect-ratio: var(--ar);
+  }
+}
+@media (min-width: 768px) {
+  .film.is-film .film-ph {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
   }
 }

@@ -3,6 +3,8 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
 
+// Keep this string whole: Tailwind reads class names from source text, so it must not be glued to a template expression.
+const CHIP = 'px-3 py-2 aria-[current=true]:bg-gold-d aria-[current=true]:text-canopy'
 const LABEL: Record<string, string> = { en: 'EN', am: 'አማርኛ', om: 'Oromoo' }
 
 export function LanguageSwitcher() {
@@ -19,7 +21,7 @@ export function LanguageSwitcher() {
           lang={l}
           hrefLang={l}
           aria-current={l === locale ? 'true' : undefined}
-          className="px-3 py-2 aria-[current=true]:bg-gold-d aria-[current=true]:text-canopy"
+          className={l === 'am' ? `${CHIP} ethiopic-system` : CHIP}
         >
           {LABEL[l]}
         </Link>

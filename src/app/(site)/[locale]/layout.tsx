@@ -10,6 +10,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import type React from 'react'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
+import { SmoothScroll } from '@/components/SmoothScroll'
 import { routing } from '@/i18n/routing'
 
 export function generateStaticParams() {
@@ -50,6 +51,7 @@ export default async function LocaleLayout({
           ) : null}
           <main id="main">{children}</main>
           <Footer />
+          <SmoothScroll />
         </NextIntlClientProvider>
       </body>
     </html>

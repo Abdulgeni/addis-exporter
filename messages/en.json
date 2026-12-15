@@ -121,6 +121,263 @@
   },
   "footer": {
     "roles": "Official Ethiopian Distributor of Ecotact",
-    "rights": "Prototype build, not for publication."
+    "rights": "All rights reserved.",
+    "social": "{handle} on Instagram, Facebook and X"
+  },
+  "content": {
+    "about": {
+      "intro": [
+        "Addis Exporter was established in 1972 and has more than 50 years in the Ethiopian coffee industry.",
+        "We have a long record of transparent, traceable, quality coffee. We work closely with producers and monitor each step of production."
+      ],
+      "sections": [
+        {
+          "title": "Fair and transparent, locally and abroad",
+          "text": "We strive to provide fair and transparent services to our clients both locally and abroad. Our experience is in getting the work done on time.",
+          "points": ["Sourcing", "Milling", "Logistics", "Marketing"]
+        },
+        {
+          "title": "Community projects at our wet mills",
+          "text": "Projects and initiatives at our wet mills aim to improve the lives of the people who grow our coffee."
+        }
+      ],
+      "actions": [
+        {
+          "label": "See our sites",
+          "to": "/sites"
+        },
+        {
+          "label": "Our services",
+          "to": "/services"
+        },
+        {
+          "label": "Contact the team",
+          "to": "/contact"
+        }
+      ]
+    },
+    "servicesLocal": {
+      "intro": [
+        "A local ally: fair, transparent pricing and on-time delivery for coffee businesses entering international markets."
+      ],
+      "sections": [
+        {
+          "title": "The Mill",
+          "text": "Our processing mill prepares coffee for export.",
+          "points": [
+            "Hand picking",
+            "Colour sorting",
+            "Blending for different grades",
+            "Spacious warehousing",
+            "Vacuum packing",
+            "4-colour jute bag printing"
+          ]
+        },
+        {
+          "title": "Quality control",
+          "text": "Checks that keep every lot true to its contract.",
+          "points": [
+            "Assessing samples from the interior",
+            "Verifying lots before shipping",
+            "Recommending blends",
+            "Detailed sample analyses"
+          ]
+        },
+        {
+          "title": "Packing solutions",
+          "text": "We are the official Ethiopian representative of Ecotact, a hermetic packaging supplier.",
+          "points": [
+            "Bags and liners that protect moisture, aroma and flavour",
+            "Shelf life beyond a year",
+            "Tolerates a wide temperature range",
+            "Custom branding"
+          ],
+          "review": "The shelf-life claim, the Ecotact representation wording and any EU PPWR statement need client and legal confirmation before launch."
+        }
+      ],
+      "actions": [
+        {
+          "label": "Design a jute bag",
+          "to": "/tools/jute-bag"
+        },
+        {
+          "label": "Contact the team",
+          "to": "/contact"
+        }
+      ]
+    },
+    "servicesInternational": {
+      "intro": ["For buyers and roasters abroad: sourcing, quality analysis, buyer visits and logistics."],
+      "sections": [
+        {
+          "title": "Coffee sourcing",
+          "text": "We connect buyers with farmers, cooperatives and unions, aiming for sustainable and mutually beneficial relationships."
+        },
+        {
+          "title": "Quality control",
+          "text": "Skilled cuppers and modern equipment in our lab.",
+          "points": [
+            "Identifying coffees of interest",
+            "Evaluating offer and shipment samples",
+            "Retaining samples for potential quality claims"
+          ]
+        },
+        {
+          "title": "Buyer visits",
+          "text": "We plan origin trips to Ethiopia, arrange farm and cooperative visits and can host cupping events."
+        },
+        {
+          "title": "Logistics management",
+          "text": "We follow up on contracts and container movements and send regular shipment status updates."
+        }
+      ],
+      "actions": [
+        {
+          "label": "Plan a visit",
+          "to": "/visits"
+        },
+        {
+          "label": "Browse the offer list",
+          "to": "/coffee"
+        },
+        {
+          "label": "Contact the team",
+          "to": "/contact"
+        }
+      ]
+    },
+    "addisCoffeeProject": {
+      "intro": [
+        "Sustainability work at the Atoma and Telila washing stations, in the landscape where the stations buy cherry from outgrowers."
+      ],
+      "sections": [
+        {
+          "title": "What the project does",
+          "text": "The project supports the people who grow and process the coffee.",
+          "points": ["Employment", "Farmer dividends", "Agronomy training", "Free compost delivery"]
+        },
+        {
+          "title": "What comes next",
+          "text": "Digital traceability platforms are planned.",
+          "review": "Traceability wording to be confirmed by the client before launch."
+        }
+      ],
+      "actions": [
+        {
+          "label": "See our sites",
+          "to": "/sites"
+        },
+        {
+          "label": "Browse the offer list",
+          "to": "/coffee"
+        }
+      ]
+    },
+    "addisDirect": {
+      "intro": [
+        "The producer owns the lot and is the exporter of record. Addis Exporter provides services, for a fee."
+      ],
+      "sections": [
+        {
+          "title": "The Tokuma model",
+          "text": "Tokuma Coffee Farmers, served through the Addis Direct programme, export their own coffee and keep their proceeds. Each producer sets the price; it is shared on request.",
+          "review": "Wording from the client brief and addisexporter.com, pending legal review."
+        },
+        {
+          "title": "Services provided for a fee",
+          "text": "Addis Exporter supports the producers with:",
+          "points": ["Training", "Quality control", "Logistics"]
+        }
+      ],
+      "storyLabel": "Read the story on addisexporter.com",
+      "actions": [
+        {
+          "label": "Browse the offer list",
+          "to": "/coffee"
+        },
+        {
+          "label": "Contact the team",
+          "to": "/contact"
+        }
+      ]
+    }
+  },
+  "servicesHub": {
+    "local": {
+      "title": "Local services",
+      "text": "The Mill, local quality control and Ecotact packaging.",
+      "cta": "Local services"
+    },
+    "international": {
+      "title": "International services",
+      "text": "Coffee sourcing, international quality control, buyer visits and logistics.",
+      "cta": "International services"
+    }
+  },
+  "home": {
+    "filmTitle": "From origin to cup",
+    "filmIntro": "Seven steps, from the forest canopy to the cupping table.",
+    "whatWeDo": "What we do",
+    "offerTeaser": "Traceable lots owned by their producers.",
+    "directTitle": "Addis Direct: the Tokuma model",
+    "directText": "Tokuma Coffee Farmers export their own coffee and keep their proceeds. Addis Exporter provides training, quality control and logistics as paid services.",
+    "directCta": "Read about Addis Direct",
+    "contactTitle": "Talk to the team in Addis Ababa"
+  },
+  "film": {
+    "device": "Ecotact Trace IQ unit logging temperature, humidity and position",
+    "chapters": [
+      {
+        "kicker": "Origin",
+        "title": "Shade-grown coffee",
+        "text": "Coffee grows under the forest canopy in the ADDIS Coffee Project landscape, where the stations buy cherry from outgrowers."
+      },
+      {
+        "kicker": "Cherry",
+        "title": "Harvest",
+        "text": "Only ripe red cherry goes into the basket. Tokuma producers keep ownership of their coffee and set their own prices."
+      },
+      {
+        "kicker": "Processing",
+        "title": "Drying beds",
+        "text": "Cherry dries on raised beds at the Atoma and Telila stations, which bring jobs, compost delivery and agronomy training."
+      },
+      {
+        "kicker": "Milling",
+        "title": "The Mill",
+        "text": "Hand picking, colour sorting and blending to grade, with storage and 4-colour jute bag printing."
+      },
+      {
+        "kicker": "Packing",
+        "title": "Sampler bags",
+        "text": "Samples travel sealed in Ecotact hermetic sampler bags that hold moisture and aroma in."
+      },
+      {
+        "kicker": "Export",
+        "title": "At sea",
+        "text": "From Djibouti, an Ecotact Trace IQ unit logs temperature, humidity and location every 30 minutes."
+      },
+      {
+        "kicker": "Verification",
+        "title": "Cup",
+        "text": "The buyer cups the lot against its contract specs and lot passport."
+      }
+    ],
+    "chapterLabel": "Chapter {n} of {total}"
+  },
+  "contactPage": {
+    "details": "Contact details",
+    "address": "Address",
+    "phone": "Phone",
+    "email": "Email",
+    "writeUs": "Write to us",
+    "subject": "Enquiry from the website",
+    "social": "Social media"
+  },
+  "journalPage": {
+    "empty": "No articles yet. Check back soon.",
+    "read": "Read article",
+    "back": "All articles",
+    "published": "Published {date}"
   }
 }

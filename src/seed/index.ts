@@ -1,6 +1,7 @@
 import path from 'node:path'
 import type { Payload } from 'payload'
 import { FLAVOUR_AXES } from '@/lib/constants'
+import { CONTACT } from '@/lib/contact'
 import { LOTS, lexicalParagraph, POST, PRODUCERS, SITE_SEED } from './data'
 
 type Slug = 'producers' | 'sites' | 'lots' | 'posts' | 'media'
@@ -112,10 +113,14 @@ export async function seed(payload: Payload, mediaDir = path.resolve(process.cwd
   })
   log('1 journal post')
 
-  await payload.updateGlobal({
-    slug: 'site-settings',
-    data: { contactEmail: 'coffee@addisexporter.com' },
-    overrideAccess: true,
-  })
+  // Only fill the settings when they are empty, so re-running never overwrites an admin's edit.
+  const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })
+  if (!settings.phones?.length) {
+    await payload.updateGlobal({
+      slug: 'site-settings',
+      data: { contactEmail: CONTACT.email, phones: [{ label: 'Phone', number: CONTACT.phone }] },
+      overrideAccess: true,
+    })
+  }
   log('site settings')
 }

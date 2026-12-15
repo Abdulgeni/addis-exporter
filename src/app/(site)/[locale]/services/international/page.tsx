@@ -1,7 +1,15 @@
-import { PageShell, pageMetadata } from '@/components/PageShell'
+import { ContentPage } from '@/components/ContentPage'
+import { pageMetadata } from '@/components/PageShell'
+import { PHOTO } from '@/lib/media'
 
 export const generateMetadata = pageMetadata('servicesInternational')
 
 export default function Page({ params }: { params: Promise<{ locale: string }> }) {
-  return <PageShell pageKey="servicesInternational" params={params} />
+  return (
+    <ContentPage
+      pageKey="servicesInternational"
+      params={params}
+      photos={[PHOTO.sourcing, PHOTO.intlQc, PHOTO.visits, null]}
+    />
+  )
 }

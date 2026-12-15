@@ -10,11 +10,16 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
 - Phase 3 plan (approved): `docs/PHASE-3-PLAN.md`
 - Phase 4, module M1: Next.js 16.5 + Payload 3.96 multi-page app with English, Amharic and
   Afaan Oromoo routes, the original logo, Biome, Vitest, Playwright and CI.
-- Phase 4, module M2 (this build): the content model. Producers, Sites, Lots, SampleRequests,
+- Phase 4, module M2: the content model. Producers, Sites, Lots, SampleRequests,
   VisitRequests, QuoteRequests (and private QuoteFiles), Contracts, Shipments, Readings, Posts,
   Subscribers and an append-only AuditLog, plus the Site settings global. Access rules are unit-tested
   and tested against a real Postgres. Committed migrations and an idempotent seed (4 illustrative lots,
   6 sites with photos, 1 placeholder journal post).
+- Phase 4, module M3 (this build): the marketing pages. Home with the scroll film (real photos, GSAP and
+  Lenis, plain stacked list for phones and reduced motion), About, Services (local and international),
+  ADDIS Coffee Project, Addis Direct, Contact with the phone number, and a Journal that reads published
+  posts from the CMS. Real English copy from addisexporter.com; Amharic and Afaan Oromoo still need a human
+  translator and fall back to English with a notice.
 
 ## Requirements
 
