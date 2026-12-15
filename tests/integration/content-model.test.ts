@@ -690,4 +690,222 @@ d('content model on a real Postgres', () => {
       expect(stored.docs[0].status).toBe('pending')
     })
   })
+  describe('quotes and uploads (M6)', () => {
+    const NOW = new Date('2026-12-15T09:00:00Z')
+    const fields = {
+      type: 'bag' as const,
+      name: 'Anna Berg',
+      company: 'Berg Roasters',
+      email: 'anna@example.com',
+      spec: 'Printed jute bags for the March shipment.',
+      consent: true as const,
+      locale: 'en' as const,
+      website: '',
+    }
+    const png = async () => {
+      const sharp = (await import('sharp')).default
+      return sharp({ create: { width: 60, height: 80, channels: 3, background: '#2d6a4f' } })
+        .png()
+        .toBuffer()
+    }
+    const GOOD_SVG =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#b3122e"/></svg>'
+    const BAD_SVG =
+      '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect width="1" height="1"/></svg>'
+
+    it('stores a quote with its cleaned pictures, the design, consent and the mail outcome', async () => {
+      const { submitQuoteRequest } = await import('../../src/lib/quote-service')
+      const { cleanUpload } = await import('../../src/lib/upload-check')
+      const { DEFAULT_DESIGN } = await import('../../src/lib/bag')
+      const preview = await cleanUpload(await png())
+      const logo = await cleanUpload(Buffer.from(GOOD_SVG))
+      if (!preview.ok || !logo.ok) throw new Error('setup failed')
+      const sent: { to: string; attachments?: unknown[] }[] = []
+      const r = await submitQuoteRequest(
+        payload,
+        { ...fields, design: { ...DEFAULT_DESIGN, brandLine: 'Café Addis', hasLogo: true } },
+        [
+          { kind: 'preview', originalName: '../../bag preview.png', file: preview.file },
+          { kind: 'logo', originalName: 'logo.svg', file: logo.file },
+        ],
+        async (m) => {
+          sent.push(m)
+          return { sent: true }
+        },
+        { MAIL_TO: 'team@example.com' },
+        NOW,
+      )
+      expect(r).toMatchObject({ ok: true, files: 2, mailSent: true })
+      const id = Number(r.ref.replace('QR-', ''))
+      const q = (await payload.findByID({
+        collection: 'quote-requests',
+        id,
+        depth: 1,
+        overrideAccess: true,
+      })) as unknown as {
+        files: { kind: string; mimeType: string; originalName: string; filename: string }[]
+        design: { brandLine: string }
+        consentAt: string
+        mailStatus: string
+        status: string
+      }
+      expect(q.status).toBe('pending')
+      expect(q.design.brandLine).toBe('Café Addis')
+      expect(q.consentAt).toBe(NOW.toISOString())
+      expect(q.mailStatus).toBe('team: sent; buyer: sent')
+      expect(q.files.map((f) => f.kind)).toEqual(['preview', 'logo'])
+      expect(q.files.every((f) => f.mimeType === 'image/png')).toBe(true)
+      expect(q.files[0].originalName).toBe('bag-preview.png')
+      // the stored bytes on disk are the cleaned PNG, never the SVG that was sent
+      const fs = await import('node:fs/promises')
+      const path = await import('node:path')
+      const bytes = await fs.readFile(path.resolve(process.cwd(), '.uploads', 'quote-files', q.files[1].filename))
+      expect(bytes.subarray(0, 4).toString('hex')).toBe('89504e47')
+      expect(bytes.includes(Buffer.from('<svg'))).toBe(false)
+      // team mail carries both pictures; the buyer's confirmation carries none
+      const team = sent.find((m) => m.to === 'team@example.com')
+      expect(team?.attachments).toHaveLength(2)
+      expect(sent.find((m) => m.to === 'anna@example.com')?.attachments).toBeUndefined()
+    })
+
+    it('a mail failure is recorded but never loses the quote', async () => {
+      const { submitQuoteRequest } = await import('../../src/lib/quote-service')
+      const r = await submitQuoteRequest(
+        payload,
+        { ...fields, type: 'milling' },
+        [],
+        async () => ({ sent: false, reason: 'down' }),
+        {},
+        NOW,
+      )
+      expect(r.mailSent).toBe(false)
+      const q = (await payload.findByID({
+        collection: 'quote-requests',
+        id: Number(r.ref.replace('QR-', '')),
+        overrideAccess: true,
+      })) as unknown as { mailStatus: string }
+      expect(q.mailStatus).toBe('team: not sent (down); buyer: not sent (down)')
+    })
+
+    it('if the quote cannot be saved, the pictures stored for it are removed again', async () => {
+      const { submitQuoteRequest } = await import('../../src/lib/quote-service')
+      const { cleanUpload } = await import('../../src/lib/upload-check')
+      const p = await cleanUpload(await png())
+      if (!p.ok) throw new Error('setup failed')
+      const before = [await count('quote-files'), await count('quote-requests')]
+      await expect(
+        submitQuoteRequest(
+          payload,
+          { ...fields, type: 'not-a-type' as never },
+          [{ kind: 'preview', originalName: 'a.png', file: p.file }],
+          async () => ({ sent: true }),
+          {},
+          NOW,
+        ),
+      ).rejects.toThrow()
+      expect([await count('quote-files'), await count('quote-requests')]).toEqual(before)
+    })
+
+    it('quotes and pictures are private: the public and other buyers see none, admins see all', async () => {
+      const anon = { overrideAccess: false } as const
+      const files = await payload.find({ collection: 'quote-files', ...anon }).catch(() => ({ totalDocs: 0 }))
+      const quotes = await payload.find({ collection: 'quote-requests', ...anon }).catch(() => ({ totalDocs: 0 }))
+      expect([files.totalDocs, quotes.totalDocs]).toEqual([0, 0])
+      expect((await payload.find({ collection: 'quote-files', ...as(buyerB) })).totalDocs).toBe(0)
+      expect((await payload.find({ collection: 'quote-requests', ...as(buyerB) })).totalDocs).toBe(0)
+      expect((await payload.find({ collection: 'quote-files', ...as(admin) })).totalDocs).toBeGreaterThan(0)
+      // and nobody can push a picture of a type the site never stores
+      await expect(
+        payload.create({
+          collection: 'quote-files',
+          data: {},
+          file: {
+            data: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'),
+            mimetype: 'image/svg+xml',
+            name: 'x.svg',
+            size: 40,
+          },
+          overrideAccess: true,
+        }),
+      ).rejects.toThrow()
+    })
+
+    const call = async (
+      parts: Record<string, string | { name: string; type: string; data: Buffer | string }[]>,
+      ip: string,
+    ) => {
+      const { POST } = await import('../../src/app/(site)/api/quotes/route')
+      const form = new FormData()
+      for (const [k, v] of Object.entries(parts)) {
+        if (typeof v === 'string') form.set(k, v)
+        else for (const f of v) form.append(k, new Blob([f.data as BlobPart], { type: f.type }), f.name)
+      }
+      return POST(
+        new Request('http://x/api/quotes', { method: 'POST', body: form, headers: { 'x-forwarded-for': ip } }),
+      )
+    }
+    const text = {
+      type: 'bag',
+      name: 'Anna Berg',
+      email: 'anna@example.com',
+      spec: 'Printed jute bags please.',
+      consent: 'true',
+      locale: 'en',
+    }
+
+    it('API: a valid SVG logo is accepted and stored as a PNG', async () => {
+      const before = await count('quote-files')
+      const res = await call(
+        { ...text, logo: [{ name: 'logo.svg', type: 'image/svg+xml', data: GOOD_SVG }] },
+        '10.4.0.1',
+      )
+      expect(res.status).toBe(200)
+      const j = (await res.json()) as { ok: boolean; ref: string; files: number }
+      expect([j.ok, j.files]).toEqual([true, 1])
+      expect(await count('quote-files')).toBe(before + 1)
+    })
+
+    it('API: a script-laden SVG is refused with a reason and nothing is stored', async () => {
+      const before = [await count('quote-files'), await count('quote-requests')]
+      const res = await call(
+        { ...text, logo: [{ name: 'logo.svg', type: 'image/svg+xml', data: BAD_SVG }] },
+        '10.4.0.2',
+      )
+      expect(res.status).toBe(422)
+      expect(await res.json()).toMatchObject({ ok: false, error: 'file', field: 'logo' })
+      expect([await count('quote-files'), await count('quote-requests')]).toEqual(before)
+    })
+
+    it('API: a disguised file, too many files, an oversize file and a bad design are refused', async () => {
+      const before = [await count('quote-files'), await count('quote-requests')]
+      const pdf = { name: 'logo.png', type: 'image/png', data: '%PDF-1.7 not a picture at all' }
+      expect((await call({ ...text, logo: [pdf] }, '10.4.0.3')).status).toBe(422)
+      const p = { name: 'a.png', type: 'image/png', data: await png() }
+      expect((await call({ ...text, attachment: [p, p, p, p] }, '10.4.0.4')).status).toBe(422)
+      const big = { name: 'a.png', type: 'image/png', data: Buffer.alloc(3_100_000, 1) }
+      expect((await call({ ...text, attachment: [big] }, '10.4.0.5')).status).toBe(422)
+      expect((await call({ ...text, design: '{"textInk":"pink"}' }, '10.4.0.6')).status).toBe(422)
+      expect((await call({ ...text, consent: 'false' }, '10.4.0.7')).status).toBe(422)
+      expect([await count('quote-files'), await count('quote-requests')]).toEqual(before)
+    })
+
+    it('API: a bot filling the hidden field gets a normal answer and nothing is stored', async () => {
+      const before = await count('quote-requests')
+      const res = await call({ ...text, website: 'http://spam.example' }, '10.4.0.8')
+      expect(((await res.json()) as { ref: string }).ref).toBe('QR-0')
+      expect(await count('quote-requests')).toBe(before)
+    })
+
+    it('API: a guest cannot set the status, and a flood is slowed down', async () => {
+      const res = await call({ ...text, status: 'approved' }, '10.4.0.9')
+      const id = Number(((await res.json()) as { ref: string }).ref.replace('QR-', ''))
+      expect(
+        ((await payload.findByID({ collection: 'quote-requests', id, overrideAccess: true })) as { status: string })
+          .status,
+      ).toBe('pending')
+      const codes: number[] = []
+      for (let i = 0; i < 7; i++) codes.push((await call({ ...text, consent: 'false' }, '10.4.1.1')).status)
+      expect(codes.at(-1)).toBe(429)
+    })
+  })
 })

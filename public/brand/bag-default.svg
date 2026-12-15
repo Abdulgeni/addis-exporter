@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+<title>Printed jute bag, front view</title>
+<defs>
+<pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#c9a66b"/><path d="M0 1H6M0 4H6" stroke="#b58f52" stroke-width="1.2" opacity=".7"/><path d="M1 0V6M4 0V6" stroke="#dcbf8a" stroke-width="1" opacity=".6"/></pattern>
+<linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".12" stop-color="#000" stop-opacity="0"/><stop offset=".88" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<linearGradient id="fold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".08" stop-color="#000" stop-opacity="0"/><stop offset=".95" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+<pattern id="speck" width="47" height="53" patternUnits="userSpaceOnUse"><g fill="#000" opacity=".12"><circle cx="5" cy="7" r="1"/><circle cx="19" cy="31" r="1.2"/><circle cx="33" cy="12" r=".9"/><circle cx="41" cy="44" r="1.1"/><circle cx="12" cy="48" r=".8"/><circle cx="27" cy="22" r=".7"/></g></pattern>
+<clipPath id="bag"><path d="M28 24 Q300 6 572 24 L584 780 Q300 796 16 780 Z"/></clipPath>
+</defs>
+<rect width="600" height="800" fill="#efe9dc"/>
+<ellipse cx="300" cy="786" rx="270" ry="10" fill="#000" opacity=".16"/>
+<g clip-path="url(#bag)">
+<rect width="600" height="800" fill="url(#weave)"/>
+<rect width="600" height="800" fill="url(#speck)"/>
+<rect width="600" height="64" fill="#0c2621" opacity=".92"/>
+<path d="M0 64H600" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+<path d="M22 78H578" stroke="#6b5530" stroke-width="2" stroke-dasharray="9 7" opacity=".7"/>
+<rect x="212.0" y="178.4" width="176.0" height="176.0" rx="10" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-dasharray="8 6" opacity=".55"/><text x="300.0" y="266.4" text-anchor="middle" font-family="Georgia, serif" font-size="19.6" fill="#1b1b1b" opacity=".6">Your logo</text>
+<text x="300" y="590" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="40.0" fill="#1b1b1b">Your brand</text>
+<text x="300" y="630" text-anchor="middle" font-family="Georgia, serif" font-size="24.0" letter-spacing="3" fill="#1b1b1b" opacity=".9">ETHIOPIA</text>
+<rect x="150" y="676" width="300" height="64" rx="4" fill="none" stroke="#1b1b1b" stroke-width="2.5"/>
+<text x="300" y="697" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" letter-spacing="3" fill="#1b1b1b">ICO MARK</text>
+<text x="300" y="725" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="24.0" fill="#1b1b1b">-</text>
+<rect width="600" height="800" fill="url(#shade)"/>
+<rect width="600" height="800" fill="url(#fold)"/>
+</g>
+<path d="M28 24 Q300 6 572 24 L584 780 Q300 796 16 780 Z" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
+</svg>

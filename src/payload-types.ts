@@ -440,7 +440,17 @@ export interface VisitRequest {
  */
 export interface QuoteFile {
   id: number;
+  prefix?: string | null;
+  _objectKey?: string | null;
   owner?: (number | null) | User;
+  /**
+   * Which upload field the visitor used.
+   */
+  kind?: ('preview' | 'logo' | 'attachment') | null;
+  /**
+   * The name the visitor gave it, cleaned.
+   */
+  originalName?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -460,8 +470,31 @@ export interface QuoteRequest {
   requester?: (number | null) | User;
   type: 'bag' | 'ecotact' | 'trace-iq-unit' | 'milling' | 'storage' | 'qc' | 'ppwr-docs';
   email: string;
+  name?: string | null;
+  company?: string | null;
   spec: string;
+  /**
+   * The jute bag designer settings, if the quote came from the designer.
+   */
+  design?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   files?: (number | QuoteFile)[] | null;
+  locale?: string | null;
+  /**
+   * When the visitor ticked the consent box on the public form.
+   */
+  consentAt?: string | null;
+  /**
+   * Whether the team email and the confirmation were sent.
+   */
+  mailStatus?: string | null;
   status?: ('pending' | 'approved' | 'declined' | 'completed') | null;
   updatedAt: string;
   createdAt: string;
@@ -927,7 +960,11 @@ export interface VisitRequestsSelect<T extends boolean = true> {
  * via the `definition` "quote-files_select".
  */
 export interface QuoteFilesSelect<T extends boolean = true> {
+  prefix?: T;
+  _objectKey?: T;
   owner?: T;
+  kind?: T;
+  originalName?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -946,8 +983,14 @@ export interface QuoteRequestsSelect<T extends boolean = true> {
   requester?: T;
   type?: T;
   email?: T;
+  name?: T;
+  company?: T;
   spec?: T;
+  design?: T;
   files?: T;
+  locale?: T;
+  consentAt?: T;
+  mailStatus?: T;
   status?: T;
   updatedAt?: T;
   createdAt?: T;

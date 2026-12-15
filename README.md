@@ -26,7 +26,7 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
   with the buyer's consent, a PDF spec sheet per lot (`/api/spec/<lot id>`, English only), and plain-text emails
   through Resend. Tokuma lots always show the producer as exporter of record, priced by the producer.
   Producer names stay hidden until consent is on file. New database migration: run `pnpm migrate`.
-- Phase 4, module M5 (this build): visits. The `/visits` page takes a request (session, a window of days, a
+- Phase 4, module M5: visits. The `/visits` page takes a request (session, a window of days, a
   preferred start hour in Addis Ababa time, group size) and shows the same moment in the guest's own time zone.
   Nothing is booked automatically: staff open Visit requests in `/admin`, set the confirmed date, and change the
   status to Approved or Declined (approval needs a confirmed date). The guest is then emailed once, with a
@@ -34,6 +34,16 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
   link. Resend settings are the same as for samples. New database migration: run `pnpm migrate`.
   Placeholders for the client: visiting hours, the visit address, the usual visit length (calendar holds last
   2 hours) and the privacy wording.
+- Phase 4, module M6 (this build): quotes and the jute bag designer. `/services/local` has a quote and booking form
+  (milling, storage, quality control, Ecotact packaging). `/tools/jute-bag` lets a buyer place a logo, set the
+  text lines, ICO marks, ink colours and liner, see the bag update live, download the preview as a PNG, and send
+  the design with a quote request. Uploads are PNG, JPEG or SVG only, 3 MB each, 4 MB in total, at most 3 files.
+  Every picture is checked by its real content (not its name), SVGs are validated against an allow-list and then
+  stored as a PNG, and all pictures are re-encoded so hidden data is removed. Pictures are private (admin only).
+  Storage: on your computer they go to `.uploads/` (not committed). On Vercel the disk is not kept, so set the five
+  `S3_*` settings (see `.env.example`, Cloudflare R2 with a private bucket) before going live, or uploads are lost.
+  New database migration: run `pnpm migrate`. New packages: `@payloadcms/storage-s3`, `fast-xml-parser`.
+  Placeholders for the client: ink colours, bag sizes, liner options and the privacy wording.
 
 ## Requirements
 

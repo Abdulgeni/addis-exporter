@@ -13,11 +13,14 @@ export async function ContentPage({
   params,
   photos = [],
   externalLink,
+  after,
 }: {
   pageKey: PageKey
   params: Promise<{ locale: string }>
   photos?: (PhotoT | null)[]
   externalLink?: { href: string; label: string }
+  /** Extra content shown after the sections and before the buttons (the quote form on the services page). */
+  after?: React.ReactNode
 }) {
   const { locale } = await params
   const t = await getTranslations({ locale })
@@ -54,6 +57,7 @@ export async function ContentPage({
           </section>
         )
       })}
+      {after}
       <div className="mt-16 flex flex-wrap gap-3">
         {actions.map((a, i) => (
           <ButtonLink key={a.to} href={a.to} tone={i === 0 ? 'primary' : 'ghost'}>

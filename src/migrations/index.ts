@@ -1,6 +1,7 @@
 import * as migration_20261214_232432_initial_content_model from './20261214_232432_initial_content_model';
 import * as migration_20261215_083037_add_sample_request_fields from './20261215_083037_add_sample_request_fields';
 import * as migration_20261215_091848_add_visit_request_fields from './20261215_091848_add_visit_request_fields';
+import * as migration_20261215_102432_add_quote_fields from './20261215_102432_add_quote_fields';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261215_091848_add_visit_request_fields.up,
     down: migration_20261215_091848_add_visit_request_fields.down,
-    name: '20261215_091848_add_visit_request_fields'
+    name: '20261215_091848_add_visit_request_fields',
+  },
+  {
+    up: migration_20261215_102432_add_quote_fields.up,
+    down: migration_20261215_102432_add_quote_fields.down,
+    name: '20261215_102432_add_quote_fields'
   },
 ];

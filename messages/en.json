@@ -556,5 +556,96 @@
       "window": "Please keep the window to 31 days or less.",
       "far": "Please choose a date within the next year."
     }
+  },
+  "quote": {
+    "title": "Request a quote",
+    "types": {
+      "bag": "Printed jute bags",
+      "ecotact": "Ecotact packaging",
+      "milling": "Milling",
+      "storage": "Storage",
+      "qc": "Quality control",
+      "ppwr-docs": "EU packaging documents",
+      "trace-iq-unit": "Trace IQ unit"
+    },
+    "form": {
+      "type": "What do you need?",
+      "name": "Your name",
+      "company": "Company",
+      "email": "Email",
+      "spec": "Tell us what you need (quantities, dates, grades)",
+      "specOptional": "Notes for The Mill (optional)",
+      "attachment": "Attach a picture (optional)",
+      "attachmentHelp": "PNG, JPEG or SVG, up to 3 MB. For other formats or larger files, email them to {email}.",
+      "consent": "I agree that Addis Exporter may use these details to answer my request. [PLACEHOLDER — client to supply privacy wording]",
+      "submit": "Send quote request",
+      "sending": "Sending…"
+    },
+    "success": {
+      "title": "Request received",
+      "text": "Reference {ref}. The team will reply by email with a quote or questions. This is not an order.",
+      "mail": "A confirmation was sent to {email}.",
+      "noMail": "Your request is saved. The confirmation email could not be sent; the team will reply by email."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please check the form and try again, or write to coffee@addisexporter.com.",
+      "tooMany": "Too many requests. Please wait a minute.",
+      "file": "One of the pictures was not accepted: {detail}",
+      "fileSize": "Each picture must be 3 MB or smaller, and all together 4 MB or smaller.",
+      "fileType": "Only PNG, JPEG and SVG pictures can be attached."
+    },
+    "hub": {
+      "title": "Request a quote or booking",
+      "lead": "Tell The Mill what you need. The team answers every request by email; nothing is booked or charged online.",
+      "bagHint": "For printed jute bags, the bag designer lets you see the bag before you ask."
+    }
+  },
+  "bag": {
+    "intro": "Place your logo, set the lines of text and the ICO mark, choose the ink and liner, then send the design to The Mill with your quote request. The preview is a guide: The Mill checks the artwork, inks and sizes before printing.",
+    "inksNote": "The Mill prints jute bags in up to four colours, counting the colours in your logo. [PLACEHOLDER — client to confirm the inks, bag sizes and liners offered]",
+    "preview": {
+      "alt": "Preview of the printed bag front: {brand}",
+      "download": "Download the preview (PNG)",
+      "busy": "Preparing…"
+    },
+    "logo": {
+      "title": "Logo",
+      "file": "Upload your logo",
+      "help": "PNG, JPEG or SVG, up to 3 MB. It stays in your browser until you send the quote.",
+      "remove": "Remove logo",
+      "scale": "Logo size",
+      "x": "Logo position, left to right",
+      "y": "Logo position, top to bottom"
+    },
+    "text": {
+      "title": "Text on the bag",
+      "brand": "Brand line",
+      "origin": "Origin line"
+    },
+    "ico": {
+      "title": "ICO mark",
+      "help": "The marks required on export bags. The Mill confirms the exact format.",
+      "country": "Country",
+      "exporter": "Exporter",
+      "lot": "Lot"
+    },
+    "ink": {
+      "title": "Ink",
+      "text": "Text",
+      "band": "Top band",
+      "mark": "ICO box"
+    },
+    "liner": {
+      "title": "Liner",
+      "none": "No liner",
+      "ecotact": "Ecotact hermetic liner"
+    },
+    "quantity": "How many bags?",
+    "errors": {
+      "logoSize": "The logo must be 3 MB or smaller.",
+      "logoType": "Please choose a PNG, JPEG or SVG picture.",
+      "logoRead": "That picture could not be read.",
+      "png": "The preview could not be prepared. Please try again."
+    }
   }
 }
