@@ -483,4 +483,211 @@ d('content model on a real Postgres', () => {
     const l = await getLot('en', 'TKM-AK-N-01')
     expect(l).toMatchObject({ isTokuma: true, exporterOfRecord: 'producer', pricing: 'set-by-producer' })
   })
+  describe('visits (M5)', () => {
+    const NOW = new Date('2026-12-15T09:00:00Z')
+    const input = {
+      session: 'cupping' as const,
+      from: '2026-12-20',
+      to: '2026-12-22',
+      slot: 9,
+      groupSize: 4,
+      name: 'Anna Berg',
+      email: 'anna@example.com',
+      notes: 'Two roasters.',
+      consent: true as const,
+      locale: 'en' as const,
+      timeZone: 'Asia/Kolkata',
+      website: '',
+    }
+    const visitDoc = async (id: number | string) =>
+      (await payload.findByID({ collection: 'visit-requests', id, depth: 0, overrideAccess: true })) as unknown as {
+        id: number
+        status: string
+        icsToken: string
+        from: string
+        mailStatus?: string
+        consentAt?: string
+        session: string
+        confirmedDate?: string
+      }
+
+    it('a public request is stored with consent, a private token, noon-UTC dates, and the mail outcome', async () => {
+      delete process.env.RESEND_API_KEY
+      const { submitVisitRequest } = await import('../../src/lib/visit-service')
+      const sent: { to: string; subject: string }[] = []
+      const r = await submitVisitRequest(
+        payload,
+        input,
+        async (m) => {
+          sent.push(m)
+          return { sent: true }
+        },
+        { MAIL_TO: 'team@example.com', NEXT_PUBLIC_SITE_URL: 'https://site.test' },
+        NOW,
+      )
+      expect(r.ok).toBe(true)
+      if (!r.ok) return
+      const id = Number(r.ref.replace('VR-', ''))
+      const v = await visitDoc(id)
+      expect(v.status).toBe('pending')
+      expect(v.session).toBe('Cupping session')
+      expect(v.icsToken).toMatch(/^[0-9a-f]{48}$/)
+      expect(r.icsPath).toBe(`/api/visit-requests/${id}/ics?t=${v.icsToken}`)
+      expect(v.from).toBe('2026-12-20T12:00:00.000Z')
+      expect(v.consentAt).toBe(NOW.toISOString())
+      expect(v.mailStatus).toBe('team: sent; buyer: sent')
+      expect(sent.map((m) => m.to).sort()).toEqual(['anna@example.com', 'team@example.com'])
+      expect(sent.find((m) => m.to === 'anna@example.com')?.subject).toContain(r.ref)
+    })
+
+    it('a mail failure is recorded but never loses the request', async () => {
+      const { submitVisitRequest } = await import('../../src/lib/visit-service')
+      const r = await submitVisitRequest(payload, input, async () => ({ sent: false, reason: 'down' }), {}, NOW)
+      expect(r.ok && r.mailSent).toBe(false)
+      if (!r.ok) return
+      expect((await visitDoc(r.ref.replace('VR-', ''))).mailStatus).toBe(
+        'team: not sent (down); buyer: not sent (down)',
+      )
+    })
+
+    it('bad dates are refused and nothing is stored', async () => {
+      const { submitVisitRequest } = await import('../../src/lib/visit-service')
+      const before = await count('visit-requests')
+      const r = await submitVisitRequest(
+        payload,
+        { ...input, from: '2026-12-10', to: '2026-12-12' },
+        undefined,
+        {},
+        NOW,
+      )
+      expect(r).toEqual({ ok: false, error: 'dates', detail: 'past' })
+      expect(await count('visit-requests')).toBe(before)
+    })
+
+    it('staff cannot approve without a confirmed date; with one, the guest is emailed once with a calendar file', async () => {
+      delete process.env.RESEND_API_KEY
+      const { submitVisitRequest } = await import('../../src/lib/visit-service')
+      const r = await submitVisitRequest(payload, input, async () => ({ sent: true }), {}, NOW)
+      if (!r.ok) throw new Error('setup failed')
+      const id = Number(r.ref.replace('VR-', ''))
+
+      await expect(
+        payload.update({ collection: 'visit-requests', id, data: { status: 'approved' }, ...as(admin) }),
+      ).rejects.toThrow(/confirmed date/i)
+      expect((await visitDoc(id)).status).toBe('pending')
+
+      await payload.update({
+        collection: 'visit-requests',
+        id,
+        data: { status: 'approved', confirmedDate: '2026-12-21T12:00:00.000Z', staffNote: 'Please bring ID.' },
+        ...as(admin),
+      })
+      let v = await visitDoc(id)
+      expect(v.status).toBe('approved')
+      // No Resend key in the test run, so the outcome is "not sent", and it is written for staff to read.
+      expect(v.mailStatus).toBe('approved: not sent (RESEND_API_KEY is not set)')
+
+      // Moving on to completed sends nothing and leaves the earlier outcome alone.
+      await payload.update({ collection: 'visit-requests', id, data: { status: 'completed' }, ...as(admin) })
+      v = await visitDoc(id)
+      expect(v.mailStatus).toBe('approved: not sent (RESEND_API_KEY is not set)')
+    })
+
+    it('the decision mail carries a CONFIRMED or CANCELLED calendar file built from the stored record', async () => {
+      const { submitVisitRequest, sendDecision } = await import('../../src/lib/visit-service')
+      const r = await submitVisitRequest(payload, input, async () => ({ sent: true }), {}, NOW)
+      if (!r.ok) throw new Error('setup failed')
+      const id = Number(r.ref.replace('VR-', ''))
+      await payload.update({
+        collection: 'visit-requests',
+        id,
+        data: { status: 'approved', confirmedDate: '2026-12-21T12:00:00.000Z' },
+        ...as(admin),
+      })
+      const doc = (await visitDoc(id)) as never
+      const mails: { attachments?: { content: string }[]; subject: string }[] = []
+      const send = async (m: (typeof mails)[number]) => {
+        mails.push(m)
+        return { sent: true }
+      }
+      expect(await sendDecision(doc, 'approved', send as never, {})).toBe('approved: sent')
+      expect(await sendDecision(doc, 'declined', send as never, {})).toBe('declined: sent')
+      const ics = (i: number) => Buffer.from(mails[i].attachments?.[0].content ?? '', 'base64').toString()
+      expect(ics(0)).toContain('STATUS:CONFIRMED')
+      expect(ics(0)).toContain('DTSTART:20261221T060000Z')
+      expect(ics(1)).toContain('STATUS:CANCELLED')
+      expect(mails[0].subject).toContain('confirmed')
+    })
+
+    it('a decline is recorded, and a failing mail send can never throw out of the status change', async () => {
+      const { sendDecision } = await import('../../src/lib/visit-service')
+      const r = await sendDecision({} as never, 'approved', async () => {
+        throw new Error('boom')
+      })
+      expect(r).toMatch(/^approved: not sent/)
+    })
+
+    it('the calendar link works only with the right id and token, and every failure looks the same', async () => {
+      const { submitVisitRequest } = await import('../../src/lib/visit-service')
+      const { GET } = await import('../../src/app/(site)/api/visit-requests/[id]/ics/route')
+      const r = await submitVisitRequest(payload, input, async () => ({ sent: true }), {}, NOW)
+      if (!r.ok) throw new Error('setup failed')
+      const id = r.ref.replace('VR-', '')
+      const token = r.icsPath.split('t=')[1]
+      const call = (idv: string, t: string, ip: string) =>
+        GET(new Request(`http://x/api/visit-requests/${idv}/ics?t=${t}`, { headers: { 'x-forwarded-for': ip } }), {
+          params: Promise.resolve({ id: idv }),
+        })
+
+      const ok = await call(id, token, '10.7.0.1')
+      expect(ok.status).toBe(200)
+      expect(ok.headers.get('content-type')).toContain('text/calendar')
+      expect(ok.headers.get('cache-control')).toContain('no-store')
+      expect(await ok.text()).toContain('STATUS:TENTATIVE')
+
+      const wrong = await call(id, 'a'.repeat(48), '10.7.0.2')
+      const unknown = await call('99999999', token, '10.7.0.3')
+      const junk = await call('1%20OR%201=1', token, '10.7.0.4')
+      const short = await call(id, 'abc', '10.7.0.5')
+      for (const res of [wrong, unknown, junk, short]) expect(res.status).toBe(404)
+      expect(await wrong.text()).toBe(await unknown.text())
+    })
+
+    it('the public request API validates, stores, and ignores a bot', async () => {
+      const { POST } = await import('../../src/app/(site)/api/visit-requests/route')
+      const post = (body: unknown, ip: string) =>
+        POST(
+          new Request('http://x/api/visit-requests', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
+            body: JSON.stringify(body),
+          }),
+        )
+      const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
+      const body = { ...input, from: day(10), to: day(12) }
+      const before = await count('visit-requests')
+
+      const okRes = await post(body, '10.8.0.1')
+      expect(okRes.status).toBe(200)
+      const j = (await okRes.json()) as { ok: boolean; ref: string; icsPath: string }
+      expect(j.ref).toMatch(/^VR-\d+$/)
+      expect(j.icsPath).toContain('/ics?t=')
+      expect(await count('visit-requests')).toBe(before + 1)
+
+      expect((await post({ ...body, consent: false }, '10.8.0.2')).status).toBe(422)
+      expect((await post({ ...body, status: 'approved', slot: 3 }, '10.8.0.3')).status).toBe(422)
+      expect((await post({ ...body, from: day(-5), to: day(-3) }, '10.8.0.4')).status).toBe(422)
+      const bot = await post({ ...body, website: 'http://spam.example' }, '10.8.0.5')
+      expect(((await bot.json()) as { ref: string }).ref).toBe('VR-0')
+      expect(await count('visit-requests')).toBe(before + 1)
+
+      // A guest cannot set their own status through the public form, even if they try.
+      const stored = await payload.find({
+        collection: 'visit-requests',
+        where: { id: { equals: Number(j.ref.replace('VR-', '')) } },
+        overrideAccess: true,
+      })
+      expect(stored.docs[0].status).toBe('pending')
+    })
+  })
 })

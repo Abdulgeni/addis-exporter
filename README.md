@@ -20,12 +20,20 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
   ADDIS Coffee Project, Addis Direct, Contact with the phone number, and a Journal that reads published
   posts from the CMS. Real English copy from addisexporter.com; Amharic and Afaan Oromoo still need a human
   translator and fall back to English with a notice.
-- Phase 4, module M4 (this build): the offer list at `/coffee` (filters kept in the address so a filtered list
+- Phase 4, module M4: the offer list at `/coffee` (filters kept in the address so a filtered list
   can be shared), a passport page per lot with a flavour radar, side-by-side compare (up to three lots, shareable
   address), the sample box (at most five samples, kept in the browser), a request form that stores the request
   with the buyer's consent, a PDF spec sheet per lot (`/api/spec/<lot id>`, English only), and plain-text emails
   through Resend. Tokuma lots always show the producer as exporter of record, priced by the producer.
   Producer names stay hidden until consent is on file. New database migration: run `pnpm migrate`.
+- Phase 4, module M5 (this build): visits. The `/visits` page takes a request (session, a window of days, a
+  preferred start hour in Addis Ababa time, group size) and shows the same moment in the guest's own time zone.
+  Nothing is booked automatically: staff open Visit requests in `/admin`, set the confirmed date, and change the
+  status to Approved or Declined (approval needs a confirmed date). The guest is then emailed once, with a
+  calendar (.ics) file attached; a tentative hold is also available right after the request, through a private
+  link. Resend settings are the same as for samples. New database migration: run `pnpm migrate`.
+  Placeholders for the client: visiting hours, the visit address, the usual visit length (calendar holds last
+  2 hours) and the privacy wording.
 
 ## Requirements
 

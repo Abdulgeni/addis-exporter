@@ -498,5 +498,63 @@
       "box": "Your box could not be accepted. Please remove unavailable lots."
     },
     "dhlNote": "Samples ship by DHL. [PLACEHOLDER — client to supply courier terms]"
+  },
+  "visit": {
+    "how": {
+      "title": "How a visit works",
+      "steps": [
+        "Send a request with the dates you can travel and the session you want.",
+        "The team reviews every request by hand and confirms one date, or suggests another.",
+        "You receive an email with the confirmed date and a calendar file. Nothing is booked until then."
+      ],
+      "time": "Times are Addis Ababa time (EAT, UTC+3, no daylight saving). Under the form we show the same moment in your own time zone.",
+      "hours": "Visiting hours, the visit address and travel advice: [PLACEHOLDER — client to supply]"
+    },
+    "form": {
+      "title": "Request a visit",
+      "session": "What would you like to do?",
+      "from": "Earliest day",
+      "to": "Latest day",
+      "slot": "Preferred start (Addis Ababa time)",
+      "group": "Number of guests",
+      "name": "Your name",
+      "email": "Email",
+      "notes": "Anything we should know? (company, interests, special needs)",
+      "consent": "I agree that Addis Exporter may use these details to answer my request. [PLACEHOLDER — client to supply privacy wording]",
+      "submit": "Send visit request",
+      "sending": "Sending…",
+      "local": "In your time zone ({zone}): {when}"
+    },
+    "sessions": {
+      "cupping": {
+        "name": "Cupping session",
+        "text": "Taste lots with the quality team in the cupping lab."
+      },
+      "origin": {
+        "name": "Origin trip",
+        "text": "Visit coffee-growing sites. The team confirms which sites can receive visitors."
+      },
+      "other": {
+        "name": "Something else",
+        "text": "Describe what you have in mind in the notes."
+      }
+    },
+    "success": {
+      "title": "Request received",
+      "text": "Reference {ref}. Status: waiting for the team. This is not a booking yet.",
+      "mail": "A confirmation was sent to {email}.",
+      "noMail": "Your request is saved. The confirmation email could not be sent; the team will reply by email.",
+      "ics": "Add a tentative hold to your calendar (.ics)",
+      "icsNote": "The hold updates when the team confirms: you will get a new file by email."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please check the form and try again, or write to coffee@addisexporter.com.",
+      "tooMany": "Too many requests. Please wait a minute.",
+      "format": "Please choose real dates.",
+      "past": "The earliest day cannot be in the past (Addis Ababa date).",
+      "order": "The latest day must be the same as or after the earliest day.",
+      "window": "Please keep the window to 31 days or less.",
+      "far": "Please choose a date within the next year."
+    }
   }
 }

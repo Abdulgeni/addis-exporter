@@ -1,4 +1,5 @@
-export type Mail = { to: string; subject: string; text: string; replyTo?: string }
+export type MailAttachment = { filename: string; content: string } // content is base64
+export type Mail = { to: string; subject: string; text: string; replyTo?: string; attachments?: MailAttachment[] }
 export type MailResult = { sent: boolean; reason?: string }
 type Env = Record<string, string | undefined>
 
@@ -24,6 +25,7 @@ export async function sendMail(
         subject: mail.subject,
         text: mail.text,
         ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
+        ...(mail.attachments?.length ? { attachments: mail.attachments } : {}),
       }),
       signal: AbortSignal.timeout(8000),
     })

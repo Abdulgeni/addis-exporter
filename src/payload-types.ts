@@ -401,13 +401,34 @@ export interface VisitRequest {
   from: string;
   to: string;
   /**
-   * Start hour, Addis Ababa time (EAT).
+   * Start hour, Addis Ababa time (EAT). The guest asked for this; change it if you confirm another.
    */
   slot?: number | null;
+  /**
+   * The day you confirm (Addis Ababa). Required before the status can be set to Approved.
+   */
+  confirmedDate?: string | null;
   groupSize: number;
   name: string;
   email: string;
   notes?: string | null;
+  /**
+   * Shown to the guest in the approval or decline email. Plain text.
+   */
+  staffNote?: string | null;
+  locale?: string | null;
+  /**
+   * The guest's own time zone, if their browser gave one.
+   */
+  timeZone?: string | null;
+  /**
+   * When the guest ticked the consent box on the public form.
+   */
+  consentAt?: string | null;
+  /**
+   * Whether the team email, the guest confirmation and the decision email were sent.
+   */
+  mailStatus?: string | null;
   status?: ('pending' | 'approved' | 'declined' | 'completed') | null;
   icsToken?: string | null;
   updatedAt: string;
@@ -886,10 +907,16 @@ export interface VisitRequestsSelect<T extends boolean = true> {
   from?: T;
   to?: T;
   slot?: T;
+  confirmedDate?: T;
   groupSize?: T;
   name?: T;
   email?: T;
   notes?: T;
+  staffNote?: T;
+  locale?: T;
+  timeZone?: T;
+  consentAt?: T;
+  mailStatus?: T;
   status?: T;
   icsToken?: T;
   updatedAt?: T;

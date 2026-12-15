@@ -3,18 +3,20 @@ import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminField, isLoggedIn, ownOrAdmin } from '@/access'
 import { auditAfterChange } from '@/hooks/audit'
 import { setOwner } from '@/hooks/owner'
+import { notifyOnDecision, requireConfirmedDate } from '@/hooks/visit-decision'
 import { REQUEST_STATUSES } from '@/lib/constants'
 
 export const VisitRequests: CollectionConfig = {
   slug: 'visit-requests',
-  admin: { useAsTitle: 'email', defaultColumns: ['email', 'session', 'from', 'to', 'status'] },
+  admin: { useAsTitle: 'email', defaultColumns: ['email', 'session', 'from', 'to', 'confirmedDate', 'status'] },
   access: { read: ownOrAdmin('requester'), create: isLoggedIn, update: isAdmin, delete: isAdmin },
   hooks: {
     beforeChange: [
+      requireConfirmedDate,
       setOwner('requester'),
       ({ data, operation }) => (operation === 'create' ? { ...data, icsToken: randomBytes(24).toString('hex') } : data),
     ],
-    afterChange: [auditAfterChange('visit-requests')],
+    afterChange: [auditAfterChange('visit-requests'), notifyOnDecision],
   },
   fields: [
     { name: 'requester', type: 'relationship', relationTo: 'users', index: true, access: { update: isAdminField } },
@@ -35,11 +37,54 @@ export const VisitRequests: CollectionConfig = {
           ? 'The end date is before the start date.'
           : true,
     },
-    { name: 'slot', type: 'number', min: 0, max: 23, admin: { description: 'Start hour, Addis Ababa time (EAT).' } },
+    {
+      name: 'slot',
+      type: 'number',
+      min: 0,
+      max: 23,
+      admin: {
+        description: 'Start hour, Addis Ababa time (EAT). The guest asked for this; change it if you confirm another.',
+      },
+    },
+    {
+      name: 'confirmedDate',
+      type: 'date',
+      access: { create: isAdminField, update: isAdminField },
+      admin: {
+        date: { pickerAppearance: 'dayOnly' },
+        description: 'The day you confirm (Addis Ababa). Required before the status can be set to Approved.',
+      },
+    },
     { name: 'groupSize', type: 'number', required: true, min: 1 },
     { name: 'name', type: 'text', required: true },
     { name: 'email', type: 'email', required: true },
     { name: 'notes', type: 'textarea' },
+    {
+      name: 'staffNote',
+      type: 'textarea',
+      access: { create: isAdminField, update: isAdminField },
+      admin: { description: 'Shown to the guest in the approval or decline email. Plain text.' },
+    },
+    { name: 'locale', type: 'text', admin: { readOnly: true } },
+    {
+      name: 'timeZone',
+      type: 'text',
+      admin: { readOnly: true, description: "The guest's own time zone, if their browser gave one." },
+    },
+    {
+      name: 'consentAt',
+      type: 'date',
+      admin: { readOnly: true, description: 'When the guest ticked the consent box on the public form.' },
+    },
+    {
+      name: 'mailStatus',
+      type: 'text',
+      access: { read: isAdminField, create: isAdminField, update: isAdminField },
+      admin: {
+        readOnly: true,
+        description: 'Whether the team email, the guest confirmation and the decision email were sent.',
+      },
+    },
     {
       name: 'status',
       type: 'select',
