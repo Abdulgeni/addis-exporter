@@ -908,4 +908,206 @@ d('content model on a real Postgres', () => {
       expect(codes.at(-1)).toBe(429)
     })
   })
+  describe('Trace IQ webhook and readings (M7)', () => {
+    const SECRET = 'm7-webhook-secret-for-tests-only'
+    const base = Math.floor((Date.now() - 2 * 86_400_000) / 1_800_000) * 1_800_000
+    const iso = (k: number) => new Date(base + k * 1_800_000).toISOString()
+    let shipmentId: number
+    let tokenA: string
+    let tokenB: string
+    let adminToken: string
+    let ipN = 0
+
+    const post = async (
+      body: unknown,
+      opts: { secret?: string | null; ts?: string; sig?: string | null; raw?: string; ip?: string } = {},
+    ) => {
+      const { sign } = await import('../../src/lib/trace-webhook')
+      const { POST } = await import('../../src/app/(site)/api/trace-iq/webhook/route')
+      const raw = opts.raw ?? JSON.stringify(body)
+      const ts = opts.ts ?? String(Math.floor(Date.now() / 1000))
+      const headers: Record<string, string> = {
+        'x-forwarded-for': opts.ip ?? `10.7.0.${++ipN}`,
+        'content-type': 'application/json',
+      }
+      headers['x-traceiq-timestamp'] = ts
+      if (opts.sig !== null) headers['x-traceiq-signature'] = opts.sig ?? sign(opts.secret ?? SECRET, ts, raw)
+      return POST(new Request('http://x/api/trace-iq/webhook', { method: 'POST', body: raw, headers }))
+    }
+    const stored = async () =>
+      (
+        await payload.count({
+          collection: 'readings',
+          where: { shipment: { equals: shipmentId } },
+          overrideAccess: true,
+        })
+      ).totalDocs
+    const good = (k: number, t = 21.5) => ({ at: iso(k), temperatureC: t, humidityRH: 55, lat: 9.03, lng: 38.75 })
+
+    beforeAll(async () => {
+      process.env.TRACE_IQ_WEBHOOK_SECRET = SECRET
+      const contract = await payload.create({
+        collection: 'contracts',
+        data: { reference: 'M7-C1', buyer: buyerA.id, status: 'active' } as never,
+        overrideAccess: true,
+      })
+      const sh = await payload.create({
+        collection: 'shipments',
+        data: {
+          deviceId: 'TQ-M7-1',
+          route: 'Addis Ababa to Hamburg',
+          contract: contract.id,
+          status: 'planned',
+        } as never,
+        overrideAccess: true,
+      })
+      shipmentId = sh.id as number
+      const login = async (email: string) =>
+        (await payload.login({ collection: 'users', data: { email, password: 'Test-pass-12345' } })).token as string
+      tokenA = await login('a@test.dev')
+      tokenB = await login('b@test.dev')
+      adminToken = await login('admin@test.dev')
+    })
+
+    it('is off (503) when no secret is set, and stores nothing', async () => {
+      delete process.env.TRACE_IQ_WEBHOOK_SECRET
+      const res = await post({ deviceId: 'TQ-M7-1', readings: [good(0)] })
+      process.env.TRACE_IQ_WEBHOOK_SECRET = SECRET
+      expect(res.status).toBe(503)
+      expect(await stored()).toBe(0)
+    })
+
+    it('refuses a missing, wrong, tampered or stale signature (401) and stores nothing', async () => {
+      const body = { deviceId: 'TQ-M7-1', readings: [good(0)] }
+      expect((await post(body, { sig: null })).status).toBe(401)
+      expect((await post(body, { secret: 'a-different-secret' })).status).toBe(401)
+      expect((await post(body, { sig: 'sha256=deadbeef' })).status).toBe(401)
+      const { sign } = await import('../../src/lib/trace-webhook')
+      const signedRaw = JSON.stringify(body)
+      const ts = String(Math.floor(Date.now() / 1000))
+      // a valid signature for a different body cannot be reused
+      const other = await post(body, {
+        raw: JSON.stringify({ ...body, deviceId: 'TQ-OTHER' }),
+        sig: sign(SECRET, ts, signedRaw),
+        ts,
+      })
+      expect(other.status).toBe(401)
+      const old = String(Math.floor(Date.now() / 1000) - 3600)
+      const stale = await post(body, { ts: old })
+      expect(stale.status).toBe(401)
+      expect(((await stale.json()) as { error: string }).error).toBe('stale-timestamp')
+      expect(await stored()).toBe(0)
+    })
+
+    it('stores readings from a signed request (204), and the shipment moves to in-transit', async () => {
+      const res = await post({ deviceId: 'TQ-M7-1', readings: [good(0, 21), good(1, 22), good(2, 23)] })
+      expect(res.status).toBe(204)
+      expect(await stored()).toBe(3)
+      const sh = (await payload.findByID({
+        collection: 'shipments',
+        id: shipmentId,
+        overrideAccess: true,
+      })) as unknown as { status: string }
+      expect(sh.status).toBe('in-transit')
+      const rows = await payload.find({
+        collection: 'readings',
+        where: { shipment: { equals: shipmentId } },
+        sort: 'at',
+        overrideAccess: true,
+      })
+      expect(rows.docs.map((r) => r.temperatureC)).toEqual([21, 22, 23])
+      expect(rows.docs[0].humidityRH).toBe(55)
+    })
+
+    it('sending the same readings again changes nothing, and a duplicate inside one request is stored once', async () => {
+      expect((await post({ deviceId: 'TQ-M7-1', readings: [good(0, 21), good(1, 22), good(2, 23)] })).status).toBe(204)
+      expect(await stored()).toBe(3)
+      expect((await post({ deviceId: 'TQ-M7-1', readings: [good(3, 24), good(3, 24.5), good(4, 25)] })).status).toBe(
+        204,
+      )
+      expect(await stored()).toBe(5)
+    })
+
+    it('the database itself refuses two readings for one device at one moment', async () => {
+      await expect(
+        payload.create({
+          collection: 'readings',
+          data: { shipment: shipmentId, at: iso(0), temperatureC: 1 } as never,
+          overrideAccess: true,
+        }),
+      ).rejects.toThrow()
+      expect(await stored()).toBe(5)
+    })
+
+    it('two identical requests at the same time store each reading once', async () => {
+      const body = { deviceId: 'TQ-M7-1', readings: [good(10), good(11), good(12), good(13)] }
+      const [a, b] = await Promise.all([post(body), post(body)])
+      expect([a.status, b.status]).toEqual([204, 204])
+      expect(await stored()).toBe(9)
+    })
+
+    it('an unknown device is 404, a bad payload is 400, and an out-of-range time rejects the whole request', async () => {
+      expect((await post({ deviceId: 'TQ-NOPE', readings: [good(20)] })).status).toBe(404)
+      const bad = await post({ deviceId: 'TQ-M7-1', readings: [{ at: iso(20), temperatureC: 900 }] })
+      expect(bad.status).toBe(400)
+      expect(((await bad.json()) as { error: string }).error).toBe('invalid-payload')
+      expect((await post(null, { raw: '{not json' })).status).toBe(400)
+      const future = new Date(Date.now() + 86_400_000).toISOString()
+      const late = await post({ deviceId: 'TQ-M7-1', readings: [good(21), { at: future, temperatureC: 20 }] })
+      expect(late.status).toBe(400)
+      expect(((await late.json()) as { index: number }).index).toBe(1)
+      expect(await stored()).toBe(9) // the good reading in the same request was not stored either
+    })
+
+    it('a request over the size limit is 413 before anything is read', async () => {
+      const res = await post(null, { raw: 'x'.repeat(260_000), sig: 'sha256=00' })
+      expect(res.status).toBe(413)
+    })
+
+    it('slows down a flood from one address (429)', async () => {
+      const codes: number[] = []
+      for (let i = 0; i < 125; i++)
+        codes.push((await post({ deviceId: 'TQ-NOPE', readings: [good(30)] }, { ip: '10.7.9.9' })).status)
+      expect(codes.slice(0, 120).every((c) => c === 404)).toBe(true)
+      expect(codes.at(-1)).toBe(429)
+    })
+
+    const get = async (id: string, token: string | null, qs = '') => {
+      const { GET } = await import('../../src/app/(site)/api/shipments/[id]/readings/route')
+      const headers: Record<string, string> = {}
+      if (token) headers.authorization = `JWT ${token}`
+      return GET(new Request(`http://x/api/shipments/${id}/readings${qs}`, { headers }), {
+        params: Promise.resolve({ id }),
+      })
+    }
+
+    it('readings API: needs a sign-in (401)', async () => {
+      expect((await get(String(shipmentId), null)).status).toBe(401)
+    })
+
+    it('readings API: the buyer on the contract gets the readings in time order; another buyer gets 404', async () => {
+      const res = await get(String(shipmentId), tokenA)
+      expect(res.status).toBe(200)
+      expect(res.headers.get('cache-control')).toMatch(/no-store/)
+      const j = (await res.json()) as { deviceId: string; readings: { at: string; temperatureC: number }[] }
+      expect(j.deviceId).toBe('TQ-M7-1')
+      expect(j.readings).toHaveLength(9)
+      const times = j.readings.map((r) => Date.parse(r.at))
+      expect(times).toEqual([...times].sort((a, b) => a - b))
+      expect((await get(String(shipmentId), tokenB)).status).toBe(404)
+      expect((await get(String(shipmentId), adminToken)).status).toBe(200)
+    })
+
+    it('readings API: from and to narrow the range; bad dates and ids are refused', async () => {
+      const r = await get(
+        String(shipmentId),
+        tokenA,
+        `?from=${encodeURIComponent(iso(2))}&to=${encodeURIComponent(iso(4))}`,
+      )
+      expect(((await r.json()) as { readings: unknown[] }).readings).toHaveLength(3)
+      expect((await get(String(shipmentId), tokenA, '?from=tomorrow')).status).toBe(400)
+      expect((await get('abc', tokenA)).status).toBe(404)
+      expect((await get('999999', tokenA)).status).toBe(404)
+    })
+  })
 })

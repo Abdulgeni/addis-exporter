@@ -12,6 +12,8 @@ const readingRead: Access = ({ req }) => {
 export const Readings: CollectionConfig = {
   slug: 'readings',
   admin: { defaultColumns: ['shipment', 'at', 'temperatureC', 'humidityRH'] },
+  // A device cannot have two readings at the same moment; this also makes a repeated webhook call harmless.
+  indexes: [{ fields: ['shipment', 'at'], unique: true }],
   access: { read: readingRead, create: isAdmin, update: isAdmin, delete: isAdmin },
   fields: [
     { name: 'shipment', type: 'relationship', relationTo: 'shipments', required: true, index: true },

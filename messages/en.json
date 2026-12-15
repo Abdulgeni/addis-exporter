@@ -647,5 +647,85 @@
       "logoRead": "That picture could not be read.",
       "png": "The preview could not be prepared. Please try again."
     }
+  },
+  "traceDemo": {
+    "simBadge": "Simulated demo data. Not a live shipment.",
+    "intro": "Trace IQ logs location, temperature and humidity every 30 minutes for up to 90 days. Addis Exporter is the official Ethiopian distributor. The limits in this demo are illustrative; real limits come from the contract.",
+    "liveNote": "Live readings from Ecotact units are not connected yet. [PLACEHOLDER — client to confirm the data arrangement with Ecotact]",
+    "controls": {
+      "label": "Demo controls",
+      "destination": "Destination",
+      "window": "Window",
+      "windowOption": "{days} days",
+      "scenario": "Scenario",
+      "tempLimit": "Temperature limit",
+      "rhLimit": "Humidity limit",
+      "copyCsv": "Copy CSV",
+      "downloadCsv": "Download CSV",
+      "play": "Play",
+      "pause": "Pause",
+      "reading": "Reading"
+    },
+    "scenarios": {
+      "typical": "Typical voyage",
+      "clean": "Clean voyage",
+      "stress": "Stress test"
+    },
+    "map": {
+      "title": "Route",
+      "alt": "Schematic route map from Addis Ababa to {port}",
+      "schematic": "Schematic, not to scale",
+      "addis": "Addis Ababa",
+      "djibouti": "Djibouti"
+    },
+    "reading": {
+      "title": "Reading",
+      "count": "{n} of {total} · day {day}",
+      "temperature": "Temperature",
+      "humidity": "Relative humidity",
+      "eat": "Addis Ababa time (EAT)",
+      "local": "Your local time",
+      "leg": "Leg",
+      "position": "Position",
+      "ok": "Within limits · next cloud upload in 30 minutes",
+      "breachTemp": "Breach: temperature above {limit} °C",
+      "breachRh": "Breach: humidity above {limit} %",
+      "valueText": "Day {day}, {temp} degrees, {rh} percent humidity"
+    },
+    "charts": {
+      "temperature": "Temperature, °C",
+      "humidity": "Relative humidity, %",
+      "limit": "limit {limit}",
+      "day": "Day {d}",
+      "djibouti": "Djibouti",
+      "arrive": "Arrive"
+    },
+    "events": {
+      "title": "Threshold breaches",
+      "count": "{count, plural, one {# event} other {# events}}",
+      "none": "No breaches at these limits.",
+      "temperature": "Temperature above limit for {hours} h, peak {peak} °C",
+      "humidity": "Humidity above limit for {hours} h, peak {peak} %",
+      "jump": "Jump to reading"
+    },
+    "table": {
+      "summary": "Daily summary table (accessible alternative to the charts)",
+      "day": "Day",
+      "date": "Date (EAT)",
+      "leg": "Leg",
+      "min": "Min °C",
+      "max": "Max °C",
+      "maxRh": "Max RH %",
+      "breaches": "Breach readings"
+    },
+    "csv": {
+      "copied": "Copied {rows} simulated rows.",
+      "blocked": "Copy was blocked by the browser. Use Download CSV instead.",
+      "downloaded": "Downloaded {rows} simulated rows."
+    },
+    "request": {
+      "title": "Ask about a Trace IQ unit",
+      "lead": "Tell us about your shipments and the team replies by email. This is a request, not an order."
+    }
   }
 }

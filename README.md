@@ -34,7 +34,7 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
   link. Resend settings are the same as for samples. New database migration: run `pnpm migrate`.
   Placeholders for the client: visiting hours, the visit address, the usual visit length (calendar holds last
   2 hours) and the privacy wording.
-- Phase 4, module M6 (this build): quotes and the jute bag designer. `/services/local` has a quote and booking form
+- Phase 4, module M6: quotes and the jute bag designer. `/services/local` has a quote and booking form
   (milling, storage, quality control, Ecotact packaging). `/tools/jute-bag` lets a buyer place a logo, set the
   text lines, ICO marks, ink colours and liner, see the bag update live, download the preview as a PNG, and send
   the design with a quote request. Uploads are PNG, JPEG or SVG only, 3 MB each, 4 MB in total, at most 3 files.
@@ -44,6 +44,13 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
   `S3_*` settings (see `.env.example`, Cloudflare R2 with a private bucket) before going live, or uploads are lost.
   New database migration: run `pnpm migrate`. New packages: `@payloadcms/storage-s3`, `fast-xml-parser`.
   Placeholders for the client: ink colours, bag sizes, liner options and the privacy wording.
+- Phase 4, module M7 (this build): Trace IQ. `/tools/trace-iq` is an interactive demo of a simulated voyage from
+  Addis Ababa (4 destination ports, 30, 60 or 90 days, up to 4,320 readings, three scenarios), with a route map,
+  temperature and humidity charts, adjustable limits, a breach list, a daily table as the text alternative, and a CSV
+  copy or download. It is clearly labelled as simulated. Real device data has a signed webhook,
+  `POST /api/trace-iq/webhook` (set `TRACE_IQ_WEBHOOK_SECRET`; the format is provisional until Ecotact confirms it,
+  see `docs/TRACE-IQ-WEBHOOK.md`), and a buyer-only reading endpoint, `GET /api/shipments/<id>/readings`.
+  New database migration (a unique index): run `pnpm migrate`.
 
 ## Requirements
 

@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
 import { type PageKey, pageByKey } from '@/lib/pages'
 
-const BUILT = new Set(['M3', 'M4', 'M5', 'M6'])
+const BUILT = new Set(['M3', 'M4', 'M5', 'M6', 'M7'])
 
 type Params = { params: Promise<{ locale: string }> }
 

@@ -2,6 +2,7 @@ import * as migration_20261214_232432_initial_content_model from './20261214_232
 import * as migration_20261215_083037_add_sample_request_fields from './20261215_083037_add_sample_request_fields';
 import * as migration_20261215_091848_add_visit_request_fields from './20261215_091848_add_visit_request_fields';
 import * as migration_20261215_102432_add_quote_fields from './20261215_102432_add_quote_fields';
+import * as migration_20261215_111031_reading_unique_per_device_time from './20261215_111031_reading_unique_per_device_time';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261215_102432_add_quote_fields.up,
     down: migration_20261215_102432_add_quote_fields.down,
-    name: '20261215_102432_add_quote_fields'
+    name: '20261215_102432_add_quote_fields',
+  },
+  {
+    up: migration_20261215_111031_reading_unique_per_device_time.up,
+    down: migration_20261215_111031_reading_unique_per_device_time.down,
+    name: '20261215_111031_reading_unique_per_device_time'
   },
 ];
