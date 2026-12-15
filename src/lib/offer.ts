@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { type FLAVOUR_AXES, LOT_STATUSES, PROCESSES, PRODUCER_SET_PRICE } from './constants'
 
 /**

@@ -2,9 +2,11 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { JsonLd } from '@/components/JsonLd'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { getPost } from '@/lib/journal'
+import { alternatesFor, articleLd, breadcrumbLd, socialFor } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,7 +15,21 @@ type Props = { params: Promise<{ locale: string; slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
   const post = await getPost(locale as Locale, slug)
-  return post ? { title: post.title, description: post.excerpt ?? undefined } : {}
+  if (!post) return {}
+  const path = `/journal/${post.slug}`
+  return {
+    title: post.title,
+    description: post.excerpt ?? undefined,
+    alternates: alternatesFor(locale, path),
+    ...socialFor({
+      locale,
+      path,
+      title: post.title,
+      description: post.excerpt ?? undefined,
+      type: 'article',
+      image: `/og/post/${post.slug}`,
+    }),
+  }
 }
 
 export default async function Article({ params }: Props) {
@@ -27,6 +43,28 @@ export default async function Article({ params }: Props) {
     : null
   return (
     <article className="mx-auto max-w-[760px] px-4 py-14 sm:px-[5vw]">
+      <JsonLd
+        data={[
+          articleLd(
+            {
+              title: post.title,
+              description: post.excerpt,
+              publishedAt: post.publishedAt,
+              image: post.heroUrl,
+              path: `/journal/${post.slug}`,
+            },
+            locale,
+          ),
+          breadcrumbLd(
+            [
+              { name: t('nav.home'), path: '/' },
+              { name: t('pages.journal.title'), path: '/journal' },
+              { name: post.title, path: `/journal/${post.slug}` },
+            ],
+            locale,
+          ),
+        ]}
+      />
       <Link href="/journal" className="text-sm underline underline-offset-4">
         {t('journalPage.back')}
       </Link>

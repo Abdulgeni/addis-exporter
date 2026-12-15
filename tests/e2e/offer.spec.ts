@@ -184,7 +184,10 @@ test.describe('sample request API', () => {
     expect(await res.json()).toMatchObject({ ok: true, ref: 'SR-0' }) // looks like success; nothing is stored
   })
   test('slows down a flood from one address', async ({ request }) => {
-    const h = { 'x-forwarded-for': `10.8.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` }
+    const h = {
+      'x-ratelimit-bypass': 'off',
+      'x-forwarded-for': `10.8.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`,
+    }
     const codes: number[] = []
     for (let i = 0; i < 7; i++)
       codes.push((await request.post('/api/sample-requests', { data: { ...ok, consent: false }, headers: h })).status())

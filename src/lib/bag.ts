@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 
 // The jute bag designer. The Mill prints jute bags in up to four colours (from the existing site), so the design has
 // three text/ink choices plus the logo's own colours. The ink names and the liner list are a starting point.

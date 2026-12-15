@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { type BagDesign, BagDesignSchema, describeDesign } from './bag'
 import { LOCALES, QUOTE_TYPES } from './constants'
 import { CONTACT } from './contact'

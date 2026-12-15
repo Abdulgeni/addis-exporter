@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { LOCALES, PRODUCER_SET_PRICE, SAMPLE_CAP } from './constants'
 import { CONTACT } from './contact'
 import type { PublicLot } from './offer'

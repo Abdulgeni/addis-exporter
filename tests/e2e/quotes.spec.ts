@@ -235,7 +235,10 @@ test.describe('quote API (checks that run before the database)', () => {
   })
 
   test('a flood from one address is slowed down', async ({ request }) => {
-    const h = { 'x-forwarded-for': `10.2.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` }
+    const h = {
+      'x-ratelimit-bypass': 'off',
+      'x-forwarded-for': `10.2.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`,
+    }
     const codes: number[] = []
     for (let i = 0; i < 7; i++)
       codes.push((await request.post('/api/quotes', { multipart: { ...text, consent: 'false' }, headers: h })).status())

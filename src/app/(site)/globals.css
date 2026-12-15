@@ -117,7 +117,13 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgb(12 38 33 / 0.92), rgb(12 38 33 / 0.25) 55%, transparent);
+    background: linear-gradient(
+      to top,
+      rgb(12 38 33 / 0.94),
+      rgb(12 38 33 / 0.78) 40%,
+      rgb(12 38 33 / 0.25) 65%,
+      transparent
+    );
     pointer-events: none;
   }
   .film.is-film .film-caption {

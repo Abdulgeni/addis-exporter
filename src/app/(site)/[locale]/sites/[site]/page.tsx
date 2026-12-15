@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { JsonLd } from '@/components/JsonLd'
 import { Link } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
+import { alternatesFor, breadcrumbLd, socialFor } from '@/lib/seo'
 import { SITES } from '@/lib/sites'
 
 type Params = { params: Promise<{ locale: string; site: string }> }
@@ -12,9 +14,17 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { site } = await params
+  const { locale, site } = await params
   const s = SITES.find((x) => x.slug === site)
-  return s ? { title: s.name, description: `${s.kind}, ${s.place}. ${s.facts.join('. ')}.` } : {}
+  if (!s) return {}
+  const description = `${s.kind}, ${s.place}. ${s.facts.join('. ')}.`
+  const path = `/sites/${s.slug}`
+  return {
+    title: s.name,
+    description,
+    alternates: alternatesFor(locale, path),
+    ...socialFor({ locale, path, title: s.name, description, image: `/og/site/${s.slug}` }),
+  }
 }
 
 export default async function SitePage({ params }: Params) {
@@ -23,8 +33,19 @@ export default async function SitePage({ params }: Params) {
   const s = SITES.find((x) => x.slug === site)
   if (!s) notFound()
   const t = await getTranslations('pages')
+  const tn = await getTranslations()
   return (
     <article>
+      <JsonLd
+        data={breadcrumbLd(
+          [
+            { name: tn('nav.home'), path: '/' },
+            { name: tn('pages.sites.title'), path: '/sites' },
+            { name: s.name, path: `/sites/${s.slug}` },
+          ],
+          locale,
+        )}
+      />
       <section className="relative isolate flex min-h-[60svh] items-end overflow-hidden bg-canopy text-mist">
         <img
           src={`/media/${s.image}.webp`}
@@ -33,7 +54,7 @@ export default async function SitePage({ params }: Params) {
           height={1100}
           className="absolute inset-0 -z-10 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-canopy to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-canopy via-canopy/80 via-40% to-transparent" />
         <div className="mx-auto w-full max-w-[1240px] px-4 pb-12 sm:px-[5vw]">
           <p className="text-gold-d">
             {s.kind} &middot; {s.place}

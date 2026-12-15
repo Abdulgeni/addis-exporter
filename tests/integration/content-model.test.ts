@@ -1,5 +1,5 @@
 import type { Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const TEST_URL = process.env.TEST_DATABASE_URL
 const d = TEST_URL ? describe : describe.skip
@@ -1429,6 +1429,224 @@ d('content model on a real Postgres', () => {
       await expect(
         payload.login({ collection: 'users', data: { email: 'b@test.dev', password: 'Test-pass-12345' } }),
       ).resolves.toBeTruthy()
+    })
+  })
+
+  describe('shared rate limit (M9)', () => {
+    const { rl } = { rl: () => import('../../src/lib/rate-limit-shared') }
+    const rows = async (key: string) =>
+      (
+        (await payload.db.drizzle.execute(
+          `select count, window_start from rate_limits where key = '${key}'` as never,
+        )) as unknown as { rows: { count: string; window_start: Date }[] }
+      ).rows
+
+    it('counts requests for one key in one window', async () => {
+      const { hitShared } = await rl()
+      const t = Date.UTC(2030, 0, 1, 12, 0, 0)
+      expect(await hitShared(payload, 'k-count', 60_000, t)).toBe(1)
+      expect(await hitShared(payload, 'k-count', 60_000, t + 1000)).toBe(2)
+      expect(await hitShared(payload, 'k-count', 60_000, t + 59_000)).toBe(3)
+    })
+
+    it('starts a new window once the old one has ended, and not before', async () => {
+      const { hitShared } = await rl()
+      const t = Date.UTC(2030, 0, 1, 12, 0, 0)
+      await hitShared(payload, 'k-window', 60_000, t)
+      await hitShared(payload, 'k-window', 60_000, t + 59_999)
+      expect(await hitShared(payload, 'k-window', 60_000, t + 60_000)).toBe(1)
+      expect(await hitShared(payload, 'k-window', 60_000, t + 60_001)).toBe(2)
+    })
+
+    it('keeps keys apart', async () => {
+      const { hitShared } = await rl()
+      const t = Date.UTC(2030, 0, 1, 12, 0, 0)
+      await hitShared(payload, 'k-a', 60_000, t)
+      await hitShared(payload, 'k-a', 60_000, t)
+      expect(await hitShared(payload, 'k-b', 60_000, t)).toBe(1)
+    })
+
+    it('never loses a count when many requests arrive at the same moment', async () => {
+      const { hitShared } = await rl()
+      const t = Date.UTC(2030, 0, 1, 12, 0, 0)
+      const counts = await Promise.all(Array.from({ length: 40 }, () => hitShared(payload, 'k-race', 60_000, t)))
+      expect([...counts].sort((a, b) => a - b)).toEqual(Array.from({ length: 40 }, (_, i) => i + 1))
+      expect((await rows('k-race'))[0].count).toBe('40')
+    })
+
+    it('allows exactly the limit across two server instances, each with its own memory', async () => {
+      // A fresh copy of the module has an empty per-instance memory, just like a second serverless instance.
+      vi.resetModules()
+      const instanceA = await rl()
+      vi.resetModules()
+      const instanceB = await rl()
+      const t = Date.UTC(2030, 0, 2, 12, 0, 0)
+      const call = (inst: typeof instanceA) => inst.allowShared(payload, `k-two-${t}`, 5, 60_000, t, 0)
+      const results = await Promise.all([
+        ...Array.from({ length: 4 }, () => call(instanceA)),
+        ...Array.from({ length: 4 }, () => call(instanceB)),
+      ])
+      // Each instance alone saw only 4 requests, under the limit of 5. Together they made 8, and only 5 may pass.
+      expect(results.filter(Boolean)).toHaveLength(5)
+    })
+
+    it('sweeps counters that ended more than a day ago and keeps recent ones', async () => {
+      const { hitShared, sweepShared } = await rl()
+      const t = Date.UTC(2030, 0, 3, 12, 0, 0)
+      await hitShared(payload, 'k-old', 60_000, t - 2 * 86_400_000)
+      await hitShared(payload, 'k-recent', 60_000, t - 3_600_000)
+      await sweepShared(payload, t)
+      expect(await rows('k-old')).toHaveLength(0)
+      expect(await rows('k-recent')).toHaveLength(1)
+    })
+
+    it('is not reachable through the API by anyone, including admins', async () => {
+      await expect(payload.find({ collection: 'rate-limits' as never, ...as(admin) })).rejects.toThrow()
+    })
+  })
+
+  describe('password reset and password rule (M9)', () => {
+    const lib = () => import('../../src/lib/password-reset')
+    const mailbox: { to: string; subject: string; text: string }[] = []
+    const send = async (m: { to: string; subject: string; text: string }) => {
+      mailbox.push(m)
+      return { sent: true }
+    }
+    const tokenFrom = (text: string) => /#token=([0-9a-f]{40})/.exec(text)?.[1] ?? ''
+    const login = (email: string, password: string) => payload.login({ collection: 'users', data: { email, password } })
+    const GOOD = 'correct-horse-battery-12'
+
+    it('refuses weak passwords when staff create or change an account', async () => {
+      for (const password of ['short1', 'password1234', 'aaaaaaaaaaaaaaaa', 'my-weak-password-2030']) {
+        await expect(
+          payload.create({
+            collection: 'users',
+            data: { email: 'weak@test.dev', password, role: 'buyer' } as never,
+            overrideAccess: true,
+          }),
+        ).rejects.toThrow()
+      }
+      await expect(
+        payload.create({
+          collection: 'users',
+          data: { email: 'weak2@test.dev', password: GOOD, role: 'buyer' } as never,
+          overrideAccess: true,
+        }),
+      ).resolves.toBeTruthy()
+      const weak2 = (
+        await payload.find({
+          collection: 'users',
+          where: { email: { equals: 'weak2@test.dev' } },
+          overrideAccess: true,
+        })
+      ).docs[0]
+      await expect(
+        payload.update({ collection: 'users', id: weak2.id, data: { password: '123' } as never, overrideAccess: true }),
+      ).rejects.toThrow()
+      // Updating something else, with no password in the request, is not held up by the rule.
+      await expect(
+        payload.update({ collection: 'users', id: weak2.id, data: { name: 'Weak Two' }, overrideAccess: true }),
+      ).resolves.toBeTruthy()
+    })
+
+    it('sends one email with a one-time link for a known address, and nothing for an unknown one', async () => {
+      const { startReset } = await lib()
+      mailbox.length = 0
+      await startReset(payload, 'nobody-here@test.dev', { locale: 'en', siteUrl: 'https://example.test', send })
+      expect(mailbox).toHaveLength(0)
+      await startReset(payload, '  A@Test.dev ', { locale: 'am', siteUrl: 'https://example.test/', send })
+      expect(mailbox).toHaveLength(1)
+      expect(mailbox[0].to).toBe('a@test.dev')
+      expect(mailbox[0].text).toMatch(/^https:\/\/example\.test\/am\/portal\/reset#token=[0-9a-f]{40}$/m)
+      // The token is after the #, so it never appears in a query string.
+      expect(mailbox[0].text).not.toMatch(/\?token=/)
+    })
+
+    it('a mail failure is swallowed, so the caller cannot tell the address exists', async () => {
+      const { startReset } = await lib()
+      await expect(
+        startReset(payload, 'a@test.dev', {
+          locale: 'en',
+          siteUrl: 'https://example.test',
+          send: async () => ({ sent: false, reason: 'down' }),
+        }),
+      ).resolves.toBeUndefined()
+      await expect(
+        startReset(payload, 'a@test.dev', {
+          locale: 'en',
+          siteUrl: 'https://example.test',
+          send: async () => {
+            throw new Error('boom')
+          },
+        }),
+      ).resolves.toBeUndefined()
+    })
+
+    it('sets the new password once, signs out old sessions, clears a lockout, and the link then stops working', async () => {
+      const { startReset, finishReset } = await lib()
+      const u = await user('reset-me@test.dev', { role: 'buyer' })
+      const first = await login('reset-me@test.dev', 'Test-pass-12345')
+      expect(first.token).toBeTruthy()
+      // Lock the account with five wrong passwords.
+      for (let i = 0; i < 5; i++) await login('reset-me@test.dev', 'wrong-wrong-wrong').catch(() => {})
+      await expect(login('reset-me@test.dev', 'Test-pass-12345')).rejects.toThrow(/locked/i)
+
+      mailbox.length = 0
+      await startReset(payload, 'reset-me@test.dev', { locale: 'en', siteUrl: 'https://example.test', send })
+      const token = tokenFrom(mailbox[0].text)
+      expect(token).toHaveLength(40)
+
+      expect(await finishReset(payload, token, GOOD)).toEqual({ ok: true })
+      // Old password gone, new one works, and the lock is cleared.
+      await expect(login('reset-me@test.dev', 'Test-pass-12345')).rejects.toThrow()
+      await expect(login('reset-me@test.dev', GOOD)).resolves.toBeTruthy()
+      // The earlier session no longer authenticates.
+      const auth = await payload.auth({ headers: new Headers({ Authorization: `JWT ${first.token}` }) })
+      expect(auth.user).toBeNull()
+      // One use only.
+      expect(await finishReset(payload, token, 'another-good-pass-34')).toEqual({ ok: false, error: 'invalid' })
+      await expect(login('reset-me@test.dev', 'another-good-pass-34')).rejects.toThrow()
+      expect(u.id).toBeTruthy()
+    })
+
+    it('rejects a weak new password without using up the link, then accepts a good one', async () => {
+      const { startReset, finishReset } = await lib()
+      await user('weak-reset@test.dev', { role: 'buyer' })
+      mailbox.length = 0
+      await startReset(payload, 'weak-reset@test.dev', { locale: 'en', siteUrl: 'https://example.test', send })
+      const token = tokenFrom(mailbox[0].text)
+      expect(await finishReset(payload, token, 'short')).toEqual({ ok: false, error: 'short' })
+      expect(await finishReset(payload, token, 'password-password')).toEqual({ ok: false, error: 'common' })
+      // The rule that also knows the email address (only the token reveals whose it is).
+      expect(await finishReset(payload, token, 'weak-reset-2030-xyz')).toMatchObject({ ok: false })
+      expect(await finishReset(payload, token, GOOD)).toEqual({ ok: true })
+    })
+
+    it('turns away malformed, made-up and expired tokens', async () => {
+      const { startReset, finishReset } = await lib()
+      for (const bad of ['', 'x', 'g'.repeat(40), '0'.repeat(40), `${'a'.repeat(39)}`]) {
+        expect(await finishReset(payload, bad, GOOD)).toEqual({ ok: false, error: 'invalid' })
+      }
+      await user('expired@test.dev', { role: 'buyer' })
+      mailbox.length = 0
+      await startReset(payload, 'expired@test.dev', { locale: 'en', siteUrl: 'https://example.test', send })
+      const token = tokenFrom(mailbox[0].text)
+      await payload.db.drizzle.execute(
+        `update users set reset_password_expiration = now() - interval '1 minute' where email = 'expired@test.dev'` as never,
+      )
+      expect(await finishReset(payload, token, GOOD)).toEqual({ ok: false, error: 'invalid' })
+    })
+
+    it('a new request replaces the earlier link', async () => {
+      const { startReset, finishReset } = await lib()
+      await user('twice@test.dev', { role: 'buyer' })
+      mailbox.length = 0
+      await startReset(payload, 'twice@test.dev', { locale: 'en', siteUrl: 'https://example.test', send })
+      await startReset(payload, 'twice@test.dev', { locale: 'en', siteUrl: 'https://example.test', send })
+      const [one, two] = mailbox.map((m) => tokenFrom(m.text))
+      expect(one).not.toBe(two)
+      expect(await finishReset(payload, one, GOOD)).toEqual({ ok: false, error: 'invalid' })
+      expect(await finishReset(payload, two, GOOD)).toEqual({ ok: true })
     })
   })
 })

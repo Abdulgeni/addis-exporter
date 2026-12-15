@@ -51,12 +51,18 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
   `POST /api/trace-iq/webhook` (set `TRACE_IQ_WEBHOOK_SECRET`; the format is provisional until Ecotact confirms it,
   see `docs/TRACE-IQ-WEBHOOK.md`), and a buyer-only reading endpoint, `GET /api/shipments/<id>/readings`.
   New database migration (a unique index): run `pnpm migrate`.
-- Phase 4, module M8 (this build): the portal. `/portal` is a sign-in for buyers and producers. A buyer sees their own
+- Phase 4, module M8: the portal. `/portal` is a sign-in for buyers and producers. A buyer sees their own
   contracts, shipments (with the Trace IQ readings as charts, a summary and a CSV) and the requests they sent while
   signed in. A producer sees their own lots and may change bags and availability only; every change is audit-logged.
   Everyone else's data is invisible by rule, not just by page (tested by signing in as each role). Accounts are made
   by staff in `/admin`. Sign-in locks after five wrong passwords. No database migration. To see it working:
   `PORTAL_DEMO=add pnpm seed:portal-demo` on a development database (see `docs/PORTAL.md`).
+- Phase 4, module M9 (this build): hardening. Security headers and a content security policy; form limits shared
+  across servers (Postgres) with a per-email cap; self-service password reset and one password rule; sitemap, robots,
+  canonical and `hreflang` links, social cards, JSON-LD and generated share images; optional Sentry error reporting that
+  strips personal data; draft privacy and terms pages; an automated WCAG 2.2 AA test (axe, keyboard, focus, reduced
+  motion, 320 px) and a load test. New database migration: run `pnpm migrate`. New settings are listed in
+  `.env.example`; what to set and what is still open is in `docs/HARDENING.md`.
 
 ## Requirements
 
@@ -88,6 +94,7 @@ database for the migrations. Change the model with `pnpm migrate:create <name>` 
 | `pnpm test`                                       | Vitest unit tests                                                        |
 | `pnpm test:db`                                    | Real-database tests; needs `TEST_DATABASE_URL` (an empty DB it may wipe) |
 | `pnpm test:e2e`                                   | Playwright tests (desktop and mobile) against a production build         |
+| `pnpm load`                                       | Load test of a running production build (see `docs/HARDENING.md`)        |
 | `pnpm migrate` / `pnpm migrate:create <name>`     | Apply or generate database migrations                                    |
 | `pnpm seed`                                       | Add the illustrative sample content (skips what exists)                  |
 | `pnpm generate:types` / `pnpm generate:importmap` | Regenerate Payload types and admin import map                            |
@@ -96,6 +103,7 @@ database for the migrations. Change the model with `pnpm migrate:create <name>` 
 
     brand/                       vector logo (green, white, mark, favicon), rebuilt from the original
     docs/PHASE-3-PLAN.md         stack, pages, data model, API, milestones
+    docs/HARDENING.md            security, rate limits, password reset, Sentry, SEO, accessibility, load test
     messages/{en,am,om}.json     interface text; am and om fall back to English
     public/brand, public/media   logo files and photos served by the app
     src/app/(site)/[locale]/     public pages (one folder per page)

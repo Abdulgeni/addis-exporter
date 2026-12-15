@@ -104,11 +104,11 @@
     },
     "privacy": {
       "title": "Privacy",
-      "lead": "Privacy policy text to be supplied by the client."
+      "lead": "How Addis Exporter handles the details you share through this website."
     },
     "terms": {
       "title": "Terms",
-      "lead": "Terms of use to be supplied by the client."
+      "lead": "The terms for using this website."
     },
     "portal": {
       "title": "Portal",
@@ -740,7 +740,8 @@
       "locked": "Too many wrong attempts. This account is locked for ten minutes.",
       "network": "The sign-in could not be sent. Check your connection and try again.",
       "noAccount": "No account yet?",
-      "contact": "Contact us"
+      "contact": "Contact us",
+      "forgot": "Forgot your password?"
     },
     "session": {
       "as": "Signed in as {name}",
@@ -887,6 +888,216 @@
         "title": "Bookings",
         "text": "[PLACEHOLDER — client to confirm how buyer visits and sample bookings are shown to producers]"
       }
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "text": "Enter the email address of your account. If it has an account, we send a link to choose a new password. The link works once and expires in one hour.",
+      "email": "Email",
+      "submit": "Send the link",
+      "busy": "Sending...",
+      "doneTitle": "Check your email",
+      "done": "If that address has an account, a link is on its way. It can take a few minutes. Look in your spam folder too.",
+      "tooMany": "Too many requests for this address. Try again in an hour, or contact us.",
+      "network": "The request could not be sent. Check your connection and try again.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "rules": "Use at least 12 characters. A few unrelated words make a strong password. Avoid common words and your email address.",
+      "password": "New password",
+      "confirm": "Repeat the new password",
+      "submit": "Save the new password",
+      "busy": "Saving...",
+      "mismatch": "The two passwords are not the same.",
+      "tooMany": "Too many attempts. Wait a minute and try again.",
+      "network": "The password could not be saved. Check your connection and try again.",
+      "problem": {
+        "short": "Use at least 12 characters.",
+        "long": "Use at most 128 characters.",
+        "common": "That password is too easy to guess. Use a few unrelated words or a longer phrase.",
+        "repetitive": "That password repeats too few different characters.",
+        "email": "The password should not contain your email address."
+      },
+      "doneTitle": "Password changed",
+      "done": "Your new password is saved. Every other device was signed out. Sign in with the new password.",
+      "signIn": "Go to sign in",
+      "invalidTitle": "This link cannot be used",
+      "invalid": "The link is not valid, has already been used, or has expired.",
+      "newLink": "Ask for a new link"
     }
+  },
+  "legal": {
+    "draftTitle": "Draft for legal review",
+    "draftText": "This text describes how the site works today. It has not been reviewed by a lawyer and is not final. [PLACEHOLDER — client's legal counsel to review and approve before launch]",
+    "updated": "Last updated: [PLACEHOLDER — date of legal approval]",
+    "contents": "On this page",
+    "privacy": {
+      "intro": "This page explains what personal information Addis Exporter collects through this website, why, who else handles it, and what choices you have.",
+      "sections": [
+        {
+          "id": "who",
+          "heading": "Who is responsible",
+          "paragraphs": [
+            "Addis Exporter, Addis Ababa, Ethiopia, decides why and how your details are used. Contact: coffee@addisexporter.com.",
+            "[PLACEHOLDER — client to supply the full legal name, registered address and, if one is appointed, the data protection contact]"
+          ]
+        },
+        {
+          "id": "collect",
+          "heading": "What we collect and why",
+          "paragraphs": [
+            "We collect only what you give us through the forms and the sign-in, plus a few technical details needed to keep the site working and safe."
+          ],
+          "items": [
+            "Sample requests: your name, company, email, country, shipping address, message and the lots you chose. We use them to answer you and to arrange samples.",
+            "Visit requests: your name, company, email, preferred dates and group details. We use them to plan and confirm a visit. The confirmation email carries a private link to a calendar file.",
+            "Quote requests: your name, company, email, your bag design and any pictures you upload. We use them to prepare a quote.",
+            "Portal accounts: your email, name, company and role. Passwords are stored only as a one-way scrambled value, never in readable form. A cookie keeps you signed in for up to two hours.",
+            "Contact by email or phone: whatever you choose to send us.",
+            "Keeping the site safe: to stop abuse we count requests per internet address and per email address for a short time. These counters are deleted after about a day."
+          ]
+        },
+        {
+          "id": "basis",
+          "heading": "Why we may use it",
+          "paragraphs": [
+            "We use your details to answer your request and to carry out an agreement with you, and on your consent where the form asks for it. You can withdraw consent at any time by writing to us.",
+            "[PLACEHOLDER — legal counsel to state the legal bases that apply under the laws that cover our buyers, including the laws of Ethiopia and, for buyers in the European Economic Area, the GDPR]"
+          ]
+        },
+        {
+          "id": "share",
+          "heading": "Who else handles your details",
+          "paragraphs": [
+            "We use service providers to run the site. They handle your details only to provide their service to us."
+          ],
+          "items": [
+            "Hosting and delivery of the website.",
+            "A database service that stores requests and accounts.",
+            "An email service that sends our replies and confirmations.",
+            "A file storage service that keeps uploaded pictures in a private area.",
+            "A network service that protects the site and speeds up delivery.",
+            "An error reporting service, if it is switched on, which receives technical error details and never form contents or passwords."
+          ],
+          "after": "[PLACEHOLDER — client to name each provider, where it stores data, and the safeguards used when data leaves Ethiopia or the European Economic Area]"
+        },
+        {
+          "id": "producers",
+          "heading": "Producers and buyers",
+          "paragraphs": [
+            "We do not publish a producer's name on a lot page unless written consent is on file. Buyers and producers who sign in can see only their own records."
+          ]
+        },
+        {
+          "id": "cookies",
+          "heading": "Cookies and similar storage",
+          "paragraphs": [
+            "The site uses only what it needs to work: a language choice, your sign-in session if you use the portal, and your sample box, which stays in your own browser and is not sent to us until you submit it. At the time of writing the site sets no advertising or analytics cookies.",
+            "[PLACEHOLDER — update this section if analytics is added"
+          ]
+        },
+        {
+          "id": "keep",
+          "heading": "How long we keep it",
+          "paragraphs": [
+            "[PLACEHOLDER — client to set retention periods for sample, visit and quote requests, portal accounts and email records. Rate-limit counters are deleted after about a day."
+          ]
+        },
+        {
+          "id": "rights",
+          "heading": "Your rights",
+          "paragraphs": [
+            "You can ask to see the details we hold about you, to correct them, to have them deleted, to limit how we use them, or to receive a copy. Write to coffee@addisexporter.com. If you are not satisfied with our answer you may complain to the data protection authority that covers you.",
+            "[PLACEHOLDER — legal counsel to confirm the rights that apply and name the supervisory authority]"
+          ]
+        },
+        {
+          "id": "security",
+          "heading": "How we protect it",
+          "paragraphs": [
+            "The site is served over an encrypted connection. Sign-in is protected by a lockout after repeated wrong passwords. Uploaded files are checked and kept in a private area. Access to records is limited by role."
+          ]
+        },
+        {
+          "id": "changes",
+          "heading": "Changes",
+          "paragraphs": ["If this page changes in a way that matters, the date at the top changes too."]
+        }
+      ]
+    },
+    "terms": {
+      "intro": "These terms cover your use of this website. They do not replace any written agreement between you and Addis Exporter.",
+      "sections": [
+        {
+          "id": "use",
+          "heading": "Using the site",
+          "paragraphs": [
+            "You may browse the site, ask for samples, request a visit, ask for a quote and use the portal if you have an account. Please do not misuse the site, try to break into it, or send content that is unlawful or harmful."
+          ]
+        },
+        {
+          "id": "lots",
+          "heading": "Coffee lots and samples",
+          "paragraphs": [
+            "Lots shown as illustrative are examples of what we offer. They are not offers of sale and may not be available. A lot marked with its status as available is still subject to confirmation.",
+            "Samples are free of charge, limited to five lots per request, and subject to availability. Shipping may be arranged through a courier; terms to be confirmed. [PLACEHOLDER — client to supply the DHL and sample shipping terms]",
+            "The site takes no payments. Prices are set and agreed outside the site."
+          ]
+        },
+        {
+          "id": "tokuma",
+          "heading": "Tokuma lots",
+          "paragraphs": [
+            "Tokuma Coffee Farmers export their own coffee. For those lots the producer is the exporter of record and sets the price, shown as \"Set by producer, price on request\". Addis Exporter provides training, quality control and logistics as paid services."
+          ]
+        },
+        {
+          "id": "accounts",
+          "heading": "Accounts",
+          "paragraphs": [
+            "Accounts are created by Addis Exporter staff once an agreement is in place. Keep your password private and tell us at once if you think someone else has used it. We may close an account that is misused."
+          ]
+        },
+        {
+          "id": "content",
+          "heading": "Information on the site",
+          "paragraphs": [
+            "We work to keep the information accurate, but specifications, scores and availability can change. Trace IQ readings on the public demo are simulated and are labelled as such.",
+            "[PLACEHOLDER — legal counsel to review statements about packaging regulation (EU PPWR) and export documents before they are published]"
+          ]
+        },
+        {
+          "id": "ip",
+          "heading": "Our content",
+          "paragraphs": [
+            "The text, photographs, video and logo on this site belong to Addis Exporter or its partners and may not be copied without permission. [PLACEHOLDER — client to confirm photo credits and licences]"
+          ]
+        },
+        {
+          "id": "liability",
+          "heading": "Liability",
+          "paragraphs": ["[PLACEHOLDER — legal counsel to supply the limitation of liability]"]
+        },
+        {
+          "id": "law",
+          "heading": "Governing law",
+          "paragraphs": [
+            "[PLACEHOLDER — legal counsel to name the governing law and the place where disputes are heard]"
+          ]
+        },
+        {
+          "id": "contact",
+          "heading": "Contact",
+          "paragraphs": ["Questions about these terms: coffee@addisexporter.com."]
+        }
+      ]
+    }
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "text": "The page could not be shown. Try again. If it keeps happening, write to us.",
+    "retry": "Try again",
+    "home": "Back to the home page",
+    "ref": "Reference"
   }
 }

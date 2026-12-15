@@ -11,7 +11,7 @@ export function SampleBoxLink() {
   return (
     <Link
       href="/sample-box"
-      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-mist/40 px-3 py-2 text-sm sm:px-4"
+      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-mist/40 px-2.5 py-2 text-sm min-[400px]:px-3 sm:px-4"
     >
       <svg
         aria-hidden="true"

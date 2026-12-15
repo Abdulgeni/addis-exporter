@@ -44,12 +44,14 @@ export default async function LocaleLayout({
       <body className="min-h-screen">
         <NextIntlClientProvider>
           <Header />
-          {locale !== 'en' ? (
-            <p role="note" className="bg-[#f7e9c8] px-4 py-2 text-sm text-[#3d2e0e] sm:px-[5vw]">
-              {t('placeholderNotice', { language: t(`languages.${locale}`) })}
-            </p>
-          ) : null}
-          <main id="main">{children}</main>
+          <main id="main">
+            {locale !== 'en' ? (
+              <p role="note" className="bg-[#f7e9c8] px-4 py-2 text-sm text-[#3d2e0e] sm:px-[5vw]">
+                {t('placeholderNotice', { language: t(`languages.${locale}`) })}
+              </p>
+            ) : null}
+            {children}
+          </main>
           <Footer />
           <SmoothScroll />
         </NextIntlClientProvider>

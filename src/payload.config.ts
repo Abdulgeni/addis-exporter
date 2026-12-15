@@ -13,6 +13,7 @@ import { Posts } from './collections/Posts'
 import { Producers } from './collections/Producers'
 import { QuoteFiles } from './collections/QuoteFiles'
 import { QuoteRequests } from './collections/QuoteRequests'
+import { RateLimits } from './collections/RateLimits'
 import { Readings } from './collections/Readings'
 import { SampleRequests } from './collections/SampleRequests'
 import { Shipments } from './collections/Shipments'
@@ -37,6 +38,8 @@ const useS3 = Boolean(s3.bucket && s3.endpoint && s3.accessKeyId && s3.secretAcc
 export default buildConfig({
   admin: {
     user: Users.slug,
+    // No Gravatar: the default avatar would send a hash of each staff member's email address to a third party.
+    avatar: 'default',
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' | Addis Exporter', icons: [{ url: '/brand/favicon.svg', type: 'image/svg+xml' }] },
     components: {
@@ -59,6 +62,7 @@ export default buildConfig({
     Posts,
     Subscribers,
     AuditLog,
+    RateLimits,
   ],
   globals: [SiteSettings],
   editor: lexicalEditor(),

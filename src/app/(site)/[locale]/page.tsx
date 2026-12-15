@@ -1,9 +1,11 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { HomeFilm } from '@/components/HomeFilm'
+import { JsonLd } from '@/components/JsonLd'
 import { pageMetadata } from '@/components/PageShell'
 import { ButtonLink, Photo, Section } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { FILM, PHOTO } from '@/lib/media'
+import { organizationLd, websiteLd } from '@/lib/seo'
 import { SITES } from '@/lib/sites'
 
 export const generateMetadata = pageMetadata('home')
@@ -22,6 +24,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   ] as const
   return (
     <>
+      <JsonLd data={[organizationLd(), websiteLd()]} />
       <section className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-canopy text-mist">
         <picture>
           <source media="(max-width:700px)" srcSet="/media/h0-canopy-640p.webp" width={640} height={800} />
@@ -34,7 +37,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             className="absolute inset-0 -z-10 h-full w-full object-cover"
           />
         </picture>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-canopy via-canopy/40 to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-canopy via-canopy/70 via-55% to-transparent" />
         <div className="mx-auto w-full max-w-[1240px] px-4 pb-16 sm:px-[5vw]">
           <h1 className="max-w-[16ch] text-[clamp(44px,7vw,96px)] leading-[0.98]">{t('pages.home.title')}</h1>
           <p className="mt-5 max-w-[56ch] text-lg text-mist/90">{t('pages.home.lead')}</p>

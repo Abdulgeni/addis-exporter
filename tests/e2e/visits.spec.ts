@@ -151,7 +151,10 @@ test.describe('visit API', () => {
   })
 
   test('a flood from one address is slowed down', async ({ request }) => {
-    const h = { 'x-forwarded-for': `10.5.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` }
+    const h = {
+      'x-ratelimit-bypass': 'off',
+      'x-forwarded-for': `10.5.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`,
+    }
     const codes: number[] = []
     for (let i = 0; i < 7; i++) {
       codes.push(

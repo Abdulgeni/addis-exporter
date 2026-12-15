@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 
 // Provisional contract for Ecotact's Trace IQ feed. The shape is ours until Ecotact confirms theirs
 // (docs/TRACE-IQ-WEBHOOK.md). What is fixed: nothing is stored unless the signature is valid.

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { LOCALES } from './constants'
 import { CONTACT } from './contact'
 import type { MailAttachment } from './mail'

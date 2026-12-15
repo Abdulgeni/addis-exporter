@@ -70,6 +70,9 @@ export function PortalSignIn() {
         >
           {busy ? t('busy') : t('submit')}
         </button>
+        <Link href="/portal/forgot" className="inline-flex min-h-11 items-center underline underline-offset-4">
+          {t('forgot')}
+        </Link>
       </form>
       <p>
         {t('noAccount')}{' '}

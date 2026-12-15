@@ -2,7 +2,8 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { fieldsFromForm, QuoteFieldsSchema } from '@/lib/quote-request'
 import { type QuoteUpload, submitQuoteRequest } from '@/lib/quote-service'
-import { allow, clientKey } from '@/lib/rate-limit'
+import { overEarlyLimit } from '@/lib/rate-limit'
+import { emailKey, overLimit } from '@/lib/rate-limit-shared'
 import { sessionUser } from '@/lib/session'
 import { cleanUpload, MAX_FILE_BYTES, MAX_FILES, MAX_TOTAL_BYTES } from '@/lib/upload-check'
 
@@ -12,7 +13,7 @@ const json = (body: unknown, status = 200) => Response.json(body, { status, head
 const FIELDS = ['preview', 'logo', 'attachment'] as const
 
 export async function POST(req: Request) {
-  if (!allow(`q:${clientKey(req.headers)}`, 5, 60_000)) return json({ ok: false, error: 'tooMany' }, 429)
+  if (overEarlyLimit(req.headers, 'q', 5)) return json({ ok: false, error: 'tooMany' }, 429)
   // Text fields are small; the rest of the allowance is for pictures.
   if (Number(req.headers.get('content-length') ?? 0) > MAX_TOTAL_BYTES + 100_000) {
     return json({ ok: false, error: 'file', detail: 'The files are too large to send together (4 MB in total).' }, 413)
@@ -52,6 +53,14 @@ export async function POST(req: Request) {
 
   try {
     const payload = await getPayload({ config })
+    if (
+      await overLimit(req, payload, 'q', 5, {
+        key: emailKey('q-mail', parsed.data.email),
+        limit: 3,
+        windowMs: 3_600_000,
+      })
+    )
+      return json({ ok: false, error: 'tooMany' }, 429)
     const me = await sessionUser(payload, req.headers)
     return json(await submitQuoteRequest(payload, parsed.data, uploads, undefined, undefined, undefined, me?.id))
   } catch {

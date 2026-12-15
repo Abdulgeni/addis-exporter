@@ -21,7 +21,7 @@ There is no public sign-up. Accounts are made by staff in `/admin`.
    The very first account ever created becomes the admin, so create your own first.
 2. **Buyer**: add a **Contract** (buyer, lots, status), then a **Shipment** with the exact Trace IQ device id and that contract.
    The buyer then sees the shipment and its readings. See `docs/TRACE-IQ-WEBHOOK.md` for how readings arrive.
-3. **Password reset**: staff set a new password on the user in `/admin`. There is no self-service reset yet (planned in M9).
+3. **Password reset**: people can reset their own password at `/en/portal/forgot` (one-time link, valid for an hour), and staff can still set a new one on the user in `/admin`. Passwords must be 12 to 128 characters; see `docs/HARDENING.md`.
 
 ## Sign-in security
 

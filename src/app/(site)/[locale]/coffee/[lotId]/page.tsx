@@ -3,11 +3,13 @@ import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { AddToBox } from '@/components/box/AddToBox'
 import { FlavourRadar } from '@/components/FlavourRadar'
+import { JsonLd } from '@/components/JsonLd'
 import { lotRows } from '@/components/LotFacts'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { FLAVOUR_AXES } from '@/lib/constants'
 import { getLot } from '@/lib/lots'
+import { alternatesFor, breadcrumbLd, socialFor } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +18,14 @@ type Props = { params: Promise<{ locale: string; lotId: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, lotId } = await params
   const lot = await getLot(locale as Locale, lotId)
-  return lot ? { title: `${lot.lotId} · ${lot.name}` } : {}
+  if (!lot) return {}
+  const title = `${lot.lotId} · ${lot.name}`
+  const path = `/coffee/${lot.lotId}`
+  return {
+    title,
+    alternates: alternatesFor(locale, path),
+    ...socialFor({ locale, path, title, image: `/og/lot/${lot.lotId}` }),
+  }
 }
 
 export default async function Passport({ params }: Props) {
@@ -25,12 +34,23 @@ export default async function Passport({ params }: Props) {
   const lot = await getLot(locale as Locale, lotId)
   if (!lot) notFound()
   const t = await getTranslations('lot')
+  const tn = await getTranslations()
   const o = await getTranslations('offer')
   const rows = await lotRows(lot)
   const labels = Object.fromEntries(FLAVOUR_AXES.map((a) => [a, t(`axes.${a}`)]))
   const hasProfile = FLAVOUR_AXES.some((a) => lot.flavour[a] !== null)
   return (
     <article className="mx-auto max-w-[1240px] px-4 py-12 sm:px-[5vw]">
+      <JsonLd
+        data={breadcrumbLd(
+          [
+            { name: tn('nav.home'), path: '/' },
+            { name: tn('pages.coffee.title'), path: '/coffee' },
+            { name: `${lot.lotId} · ${lot.name}`, path: `/coffee/${lot.lotId}` },
+          ],
+          locale,
+        )}
+      />
       <Link href="/coffee" className="text-sm underline underline-offset-4">
         {t('back')}
       </Link>

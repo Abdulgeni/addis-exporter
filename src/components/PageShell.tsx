@@ -1,27 +1,23 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { routing } from '@/i18n/routing'
+import { JsonLd } from '@/components/JsonLd'
 import { type PageKey, pageByKey } from '@/lib/pages'
+import { alternatesFor, breadcrumbLd, socialFor } from '@/lib/seo'
 
-const BUILT = new Set(['M3', 'M4', 'M5', 'M6', 'M7', 'M8'])
+const BUILT = new Set(['M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9'])
 
 type Params = { params: Promise<{ locale: string }> }
-
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
 export function pageMetadata(key: PageKey) {
   return async ({ params }: Params): Promise<Metadata> => {
     const { locale } = await params
     const t = await getTranslations({ locale, namespace: `pages.${key}` })
     const { path } = pageByKey(key)
-    const suffix = path === '/' ? '' : path
     return {
       title: t('title'),
       description: t('lead'),
-      alternates: {
-        canonical: `${SITE}/${locale}${suffix}`,
-        languages: Object.fromEntries(routing.locales.map((l) => [l, `${SITE}/${l}${suffix}`])),
-      },
+      alternates: alternatesFor(locale, path),
+      ...socialFor({ locale, path, title: t('title'), description: t('lead') }),
     }
   }
 }
@@ -34,9 +30,20 @@ export async function PageShell({
   const { locale } = await params
   setRequestLocale(locale)
   const t = await getTranslations()
-  const { module } = pageByKey(pageKey)
+  const { module, path } = pageByKey(pageKey)
   return (
     <>
+      {path === '/' ? null : (
+        <JsonLd
+          data={breadcrumbLd(
+            [
+              { name: t('nav.home'), path: '/' },
+              { name: t(`pages.${pageKey}.title`), path },
+            ],
+            locale,
+          )}
+        />
+      )}
       <section className="bg-canopy px-4 pt-16 pb-14 text-mist sm:px-[5vw]">
         <div className="mx-auto max-w-[1240px]">
           <h1 className="text-[clamp(38px,5.4vw,72px)] leading-[1.02]">{t(`pages.${pageKey}.title`)}</h1>

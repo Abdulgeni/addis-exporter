@@ -1,6 +1,6 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
-import { allow, clientKey } from '@/lib/rate-limit'
+import { overLimit } from '@/lib/rate-limit-shared'
 import { buildIcs } from '@/lib/visit-ics'
 import { tokenMatches } from '@/lib/visit-service'
 
@@ -11,15 +11,15 @@ export const dynamic = 'force-dynamic'
 const notFound = () => new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } })
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!allow(`ics:${clientKey(req.headers)}`, 30, 60_000)) {
-    return new Response('Too many requests', { status: 429, headers: { 'Cache-Control': 'no-store' } })
-  }
   const { id } = await params
   const token = new URL(req.url).searchParams.get('t') ?? ''
   if (!/^\d{1,9}$/.test(id) || !/^[0-9a-f]{48}$/.test(token)) return notFound()
 
   try {
     const payload = await getPayload({ config })
+    if (await overLimit(req, payload, 'ics', 30)) {
+      return new Response('Too many requests', { status: 429, headers: { 'Cache-Control': 'no-store' } })
+    }
     const doc = (await payload
       .findByID({ collection: 'visit-requests', id: Number(id), depth: 0, overrideAccess: true })
       .catch(() => null)) as null | (Parameters<typeof buildIcs>[0] & { icsToken?: string | null })

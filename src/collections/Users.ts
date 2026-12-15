@@ -1,4 +1,6 @@
-import type { Access, CollectionConfig, FieldAccess } from 'payload'
+import { type Access, type CollectionConfig, type FieldAccess, ValidationError } from 'payload'
+import { forgotPassword, resetPassword } from '@/lib/password-endpoints'
+import { PASSWORD_MESSAGES, passwordProblem } from '@/lib/password-policy'
 
 export const ROLES = ['admin', 'buyer', 'producer'] as const
 export type Role = (typeof ROLES)[number]
@@ -23,6 +25,7 @@ export const Users: CollectionConfig = {
     cookies: { sameSite: 'Lax', secure: (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://') },
   },
   admin: { useAsTitle: 'email', defaultColumns: ['email', 'name', 'role'] },
+  endpoints: [forgotPassword, resetPassword],
   access: {
     admin: ({ req: { user } }) => user?.role === 'admin',
     read: isAdminOrSelf,
@@ -31,6 +34,19 @@ export const Users: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    // One password rule for staff in the admin, the reset page and the API. Payload keeps the password itself out of the
+    // stored fields, so the rule is checked here on the way in rather than as a field.
+    beforeValidate: [
+      ({ data, req }) => {
+        const password = (data as { password?: unknown } | undefined)?.password
+        if (typeof password !== 'string' || password === '') return data
+        const problem = passwordProblem(password, (data as { email?: string }).email)
+        if (problem) {
+          throw new ValidationError({ errors: [{ message: PASSWORD_MESSAGES[problem], path: 'password' }], req })
+        }
+        return data
+      },
+    ],
     beforeChange: [
       // The very first account becomes the admin, so the site owner can sign in after setup.
       async ({ data, operation, req }) => {

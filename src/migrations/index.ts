@@ -3,6 +3,7 @@ import * as migration_20261215_083037_add_sample_request_fields from './20261215
 import * as migration_20261215_091848_add_visit_request_fields from './20261215_091848_add_visit_request_fields';
 import * as migration_20261215_102432_add_quote_fields from './20261215_102432_add_quote_fields';
 import * as migration_20261215_111031_reading_unique_per_device_time from './20261215_111031_reading_unique_per_device_time';
+import * as migration_20261215_141710_rate_limits from './20261215_141710_rate_limits';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261215_111031_reading_unique_per_device_time.up,
     down: migration_20261215_111031_reading_unique_per_device_time.down,
-    name: '20261215_111031_reading_unique_per_device_time'
+    name: '20261215_111031_reading_unique_per_device_time',
+  },
+  {
+    up: migration_20261215_141710_rate_limits.up,
+    down: migration_20261215_141710_rate_limits.down,
+    name: '20261215_141710_rate_limits',
   },
 ];
