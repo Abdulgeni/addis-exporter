@@ -363,6 +363,20 @@ export interface SampleRequest {
   company?: string | null;
   email: string;
   country: string;
+  /**
+   * Where the courier delivers the box.
+   */
+  shippingAddress?: string | null;
+  message?: string | null;
+  locale?: string | null;
+  /**
+   * When the buyer ticked the consent box on the public form.
+   */
+  consentAt?: string | null;
+  /**
+   * Whether the team email and the buyer confirmation were sent.
+   */
+  mailStatus?: string | null;
   items: {
     lot: number | Lot;
     quantity?: number | null;
@@ -845,6 +859,11 @@ export interface SampleRequestsSelect<T extends boolean = true> {
   company?: T;
   email?: T;
   country?: T;
+  shippingAddress?: T;
+  message?: T;
+  locale?: T;
+  consentAt?: T;
+  mailStatus?: T;
   items?:
     | T
     | {

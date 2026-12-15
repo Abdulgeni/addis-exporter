@@ -15,11 +15,17 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
   Subscribers and an append-only AuditLog, plus the Site settings global. Access rules are unit-tested
   and tested against a real Postgres. Committed migrations and an idempotent seed (4 illustrative lots,
   6 sites with photos, 1 placeholder journal post).
-- Phase 4, module M3 (this build): the marketing pages. Home with the scroll film (real photos, GSAP and
+- Phase 4, module M3: the marketing pages. Home with the scroll film (real photos, GSAP and
   Lenis, plain stacked list for phones and reduced motion), About, Services (local and international),
   ADDIS Coffee Project, Addis Direct, Contact with the phone number, and a Journal that reads published
   posts from the CMS. Real English copy from addisexporter.com; Amharic and Afaan Oromoo still need a human
   translator and fall back to English with a notice.
+- Phase 4, module M4 (this build): the offer list at `/coffee` (filters kept in the address so a filtered list
+  can be shared), a passport page per lot with a flavour radar, side-by-side compare (up to three lots, shareable
+  address), the sample box (at most five samples, kept in the browser), a request form that stores the request
+  with the buyer's consent, a PDF spec sheet per lot (`/api/spec/<lot id>`, English only), and plain-text emails
+  through Resend. Tokuma lots always show the producer as exporter of record, priced by the producer.
+  Producer names stay hidden until consent is on file. New database migration: run `pnpm migrate`.
 
 ## Requirements
 

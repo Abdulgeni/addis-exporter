@@ -1,4 +1,5 @@
-import * as migration_20261214_232432_initial_content_model from './20261214_232432_initial_content_model'
+import * as migration_20261214_232432_initial_content_model from './20261214_232432_initial_content_model';
+import * as migration_20261215_083037_add_sample_request_fields from './20261215_083037_add_sample_request_fields';
 
 export const migrations = [
   {
@@ -6,4 +7,9 @@ export const migrations = [
     down: migration_20261214_232432_initial_content_model.down,
     name: '20261214_232432_initial_content_model',
   },
-]
+  {
+    up: migration_20261215_083037_add_sample_request_fields.up,
+    down: migration_20261215_083037_add_sample_request_fields.down,
+    name: '20261215_083037_add_sample_request_fields'
+  },
+];

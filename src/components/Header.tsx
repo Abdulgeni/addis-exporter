@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { PAGES } from '@/lib/pages'
+import { SampleBoxLink } from './box/SampleBoxLink'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { NavLink } from './NavLink'
 
@@ -15,14 +16,14 @@ export function Header() {
       >
         {t('common.skip')}
       </a>
-      <div className="mx-auto flex max-w-[1340px] items-center gap-6 px-4 py-3 sm:px-[5vw]">
+      <div className="mx-auto flex max-w-[1340px] items-center gap-3 px-4 py-3 sm:gap-6 sm:px-[5vw]">
         <Link href="/" aria-label={`${t('meta.siteName')}: ${t('nav.home')}`} className="shrink-0">
           <img
             src="/brand/logo-white.svg"
             alt={t('meta.siteName')}
             width={600}
             height={401}
-            className="h-12 w-auto sm:h-14"
+            className="h-10 w-auto sm:h-14"
           />
         </Link>
         <nav aria-label="Main" className="hidden flex-1 justify-center gap-5 text-[15px] lg:flex">
@@ -32,10 +33,11 @@ export function Header() {
             </NavLink>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-3 lg:ml-0">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3 lg:ml-0">
+          <SampleBoxLink />
           <LanguageSwitcher />
           <details className="relative lg:hidden">
-            <summary className="cursor-pointer list-none rounded-full border border-mist/40 px-4 py-2 text-sm">
+            <summary className="cursor-pointer list-none rounded-full border border-mist/40 px-3 py-2 text-sm sm:px-4">
               {t('common.menu')}
             </summary>
             <nav

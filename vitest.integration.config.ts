@@ -3,7 +3,12 @@ import { defineConfig } from 'vitest/config'
 
 // Real-database tests. They need TEST_DATABASE_URL (an empty Postgres database that they may wipe).
 export default defineConfig({
-  resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
+  resolve: {
+    alias: {
+      '@payload-config': path.resolve(import.meta.dirname, 'src/payload.config.ts'),
+      '@': path.resolve(import.meta.dirname, 'src'),
+    },
+  },
   test: {
     include: ['tests/integration/**/*.test.ts'],
     environment: 'node',

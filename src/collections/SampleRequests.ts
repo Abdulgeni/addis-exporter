@@ -39,6 +39,20 @@ export const SampleRequests: CollectionConfig = {
     { name: 'company', type: 'text' },
     { name: 'email', type: 'email', required: true },
     { name: 'country', type: 'text', required: true },
+    { name: 'shippingAddress', type: 'textarea', admin: { description: 'Where the courier delivers the box.' } },
+    { name: 'message', type: 'textarea' },
+    { name: 'locale', type: 'text', admin: { readOnly: true } },
+    {
+      name: 'consentAt',
+      type: 'date',
+      admin: { readOnly: true, description: 'When the buyer ticked the consent box on the public form.' },
+    },
+    {
+      name: 'mailStatus',
+      type: 'text',
+      access: { read: isAdminField, create: isAdminField, update: isAdminField },
+      admin: { readOnly: true, description: 'Whether the team email and the buyer confirmation were sent.' },
+    },
     {
       name: 'items',
       type: 'array',

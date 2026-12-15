@@ -362,4 +362,125 @@ d('content model on a real Postgres', () => {
     await expect(payload.find({ collection: 'subscribers', overrideAccess: false })).rejects.toThrow(/not allowed/)
     await expect(payload.find({ collection: 'subscribers', ...as(buyerA) })).rejects.toThrow(/not allowed/)
   })
+
+  // ---- M4: public offer list and sample requests -----------------------------------------------------------------
+  const input = (lots: string[]) => ({
+    name: 'Anna Keller',
+    company: '',
+    email: 'anna@example.com',
+    country: 'Germany',
+    shippingAddress: '1 Test Street, Berlin',
+    message: '',
+    consent: true as const,
+    locale: 'en' as const,
+    lots,
+    website: '',
+  })
+  const lotDoc = async (lotId: string) =>
+    (await payload.find({ collection: 'lots', where: { lotId: { equals: lotId } }, overrideAccess: true })).docs[0]
+
+  it('sample request: stores the request with consent and records how the two emails went', async () => {
+    const { submitSampleRequest } = await import('../../src/lib/sample-request-service')
+    const sent: { to: string; subject: string }[] = []
+    const before = await count('sample-requests')
+    const r = await submitSampleRequest(
+      payload,
+      input(['TKM-AK-N-01', 'TKM-NAN-W-01']),
+      async (m) => {
+        sent.push(m)
+        return { sent: true }
+      },
+      { MAIL_TO: 'team@example.com' },
+    )
+    expect(r.ok).toBe(true)
+    expect(await count('sample-requests')).toBe(before + 1)
+    expect(sent.map((m) => m.to)).toEqual(['team@example.com', 'anna@example.com'])
+    const saved = (
+      await payload.find({ collection: 'sample-requests', sort: '-createdAt', limit: 1, overrideAccess: true })
+    ).docs[0]
+    expect(saved.shippingAddress).toBe('1 Test Street, Berlin')
+    expect(saved.consentAt).toBeTruthy()
+    expect(saved.mailStatus).toBe('team: sent; buyer: sent')
+    expect(saved.items).toHaveLength(2)
+  })
+
+  it('sample request: a mail failure is recorded but never loses the request', async () => {
+    const { submitSampleRequest } = await import('../../src/lib/sample-request-service')
+    const before = await count('sample-requests')
+    const r = await submitSampleRequest(
+      payload,
+      input(['TKM-AK-N-01']),
+      async () => ({ sent: false, reason: 'Resend answered 403' }),
+      {},
+    )
+    expect(r).toMatchObject({ ok: true, mailSent: false })
+    expect(await count('sample-requests')).toBe(before + 1)
+    const saved = (
+      await payload.find({ collection: 'sample-requests', sort: '-createdAt', limit: 1, overrideAccess: true })
+    ).docs[0]
+    expect(saved.mailStatus).toContain('not sent (Resend answered 403)')
+  })
+
+  it('sample request: unknown, unpublished and sold lots are refused and nothing is stored', async () => {
+    const { submitSampleRequest } = await import('../../src/lib/sample-request-service')
+    const noMail = async () => ({ sent: true })
+    const before = await count('sample-requests')
+    expect((await submitSampleRequest(payload, input(['NOPE-123']), noMail, {})).ok).toBe(false)
+
+    const lot = await lotDoc('ATM-G1-W-01')
+    await payload.update({ collection: 'lots', id: lot.id, data: { status: 'sold' }, overrideAccess: true })
+    expect((await submitSampleRequest(payload, input(['ATM-G1-W-01']), noMail, {})).ok).toBe(false)
+    await payload.update({
+      collection: 'lots',
+      id: lot.id,
+      data: { status: 'available', published: false },
+      overrideAccess: true,
+    })
+    expect((await submitSampleRequest(payload, input(['ATM-G1-W-01']), noMail, {})).ok).toBe(false)
+    await payload.update({ collection: 'lots', id: lot.id, data: { published: true }, overrideAccess: true })
+    expect(await count('sample-requests')).toBe(before)
+  })
+
+  it('offer list: only published lots reach the public pages, and filters work', async () => {
+    const { getLots, getLot } = await import('../../src/lib/lots')
+    const { parseFilters } = await import('../../src/lib/offer')
+    const all = await getLots('en', parseFilters({}))
+    expect(all.ok).toBe(true)
+    const published = (
+      await payload.count({ collection: 'lots', where: { published: { equals: true } }, overrideAccess: true })
+    ).totalDocs
+    expect(all.lots).toHaveLength(published)
+    expect(published).toBeLessThan((await count('lots')) + 1)
+    expect((await getLots('en', parseFilters({ process: 'Natural' }))).lots.every((l) => l.process === 'Natural')).toBe(
+      true,
+    )
+    expect((await getLots('en', parseFilters({ tokuma: '1' }))).lots).toHaveLength(2)
+    expect((await getLots('en', parseFilters({ minScore: '99' }))).lots).toHaveLength(0)
+
+    const lot = await lotDoc('TKM-AK-N-01')
+    await payload.update({ collection: 'lots', id: lot.id, data: { published: false }, overrideAccess: true })
+    expect(await getLot('en', 'TKM-AK-N-01')).toBeNull()
+    expect((await getLots('en', parseFilters({}))).lots).toHaveLength(published - 1)
+    await payload.update({ collection: 'lots', id: lot.id, data: { published: true }, overrideAccess: true })
+  })
+
+  it('offer list: a producer name appears only after consent is on file and the producer allows it', async () => {
+    const { getLot } = await import('../../src/lib/lots')
+    expect((await getLot('en', 'TKM-AK-N-01'))?.producerName).toBeNull()
+    await payload.update({
+      collection: 'producers',
+      id: producerId,
+      data: { consentOnFile: true, showName: true },
+      overrideAccess: true,
+    })
+    expect((await getLot('en', 'TKM-AK-N-01'))?.producerName).toBe('Abrar Keno')
+    await payload.update({ collection: 'producers', id: producerId, data: { showName: false }, overrideAccess: true })
+    expect((await getLot('en', 'TKM-AK-N-01'))?.producerName).toBeNull()
+  })
+
+  it('offer list: Tokuma lots read as producer-exported and producer-priced', async () => {
+    const { getLot } = await import('../../src/lib/lots')
+    const l = await getLot('en', 'TKM-AK-N-01')
+    expect(l).toMatchObject({ isTokuma: true, exporterOfRecord: 'producer', pricing: 'set-by-producer' })
+  })
 })

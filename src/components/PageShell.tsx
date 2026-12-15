@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
 import { type PageKey, pageByKey } from '@/lib/pages'
 
+const BUILT = new Set(['M3', 'M4'])
+
 type Params = { params: Promise<{ locale: string }> }
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
@@ -39,7 +41,7 @@ export async function PageShell({
         <div className="mx-auto max-w-[1240px]">
           <h1 className="text-[clamp(38px,5.4vw,72px)] leading-[1.02]">{t(`pages.${pageKey}.title`)}</h1>
           <p className="mt-5 max-w-[60ch] text-lg text-mist/85">{t(`pages.${pageKey}.lead`)}</p>
-          {module === 'M3' ? null : (
+          {BUILT.has(module) ? null : (
             <p className="mt-6 inline-block rounded-full border border-gold-d/60 px-3 py-1 text-sm text-gold-d">
               {t('common.comingIn', { module })}
             </p>
