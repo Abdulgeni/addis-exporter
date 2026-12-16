@@ -127,7 +127,7 @@ export function VisitForm() {
         {VISIT_SESSIONS.map((s, i) => (
           <label
             key={s}
-            className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-black/20 p-3 has-[:checked]:border-canopy has-[:checked]:bg-mist"
+            className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-black/20 p-3 has-[:checked]:border-roast has-[:checked]:bg-bean-2"
           >
             <input type="radio" name="session" value={s} defaultChecked={i === 0} required className="mt-1 size-5" />
             <span>
@@ -216,7 +216,7 @@ export function VisitForm() {
         <input type="checkbox" name="consent" required className="mt-1 size-5" />
         <span>{f('consent')}</span>
       </label>
-      <p role="alert" className="min-h-6 text-[#7a2a12]">
+      <p role="alert" className="min-h-6 text-cherry">
         {error}
       </p>
       <button

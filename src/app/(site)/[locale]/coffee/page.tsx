@@ -92,7 +92,7 @@ export default async function Page({ params, searchParams }: Props) {
         </p>
         <form id="compare-form" method="get" action={`/${locale}/coffee/compare`} className="flex items-center gap-3">
           <span className="text-sm text-black/70">{t('compareMax')}</span>
-          <button type="submit" className="min-h-11 rounded-full border border-canopy px-5 py-2 font-medium">
+          <button type="submit" className="min-h-11 rounded-full border border-roast px-5 py-2 font-medium">
             {t('compare')}
           </button>
         </form>

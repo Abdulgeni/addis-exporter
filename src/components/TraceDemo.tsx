@@ -299,7 +299,7 @@ export function TraceDemo() {
     })
 
   return (
-    <div className="grid gap-6" data-trace-demo>
+    <div className="keep-light grid gap-6 rounded-2xl p-4 sm:p-6" data-trace-demo>
       <p className="inline-block w-fit rounded-full border border-[#8a5d00] px-4 py-1 text-sm font-medium text-[#6b4700]">
         {t('simBadge')}
       </p>

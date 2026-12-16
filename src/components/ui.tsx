@@ -58,16 +58,16 @@ export function ButtonLink({
 }) {
   const cls =
     tone === 'primary'
-      ? 'bg-cherry text-white hover:bg-[#8f0e25]'
-      : 'border border-canopy/30 text-canopy hover:border-cherry hover:text-cherry'
+      ? 'bg-cherry text-white hover:opacity-90'
+      : 'border border-roast/30 text-roast hover:border-cherry hover:text-cherry'
   const external = href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:')
   const base = `inline-flex min-h-11 items-center rounded-full px-6 py-3 font-medium transition-colors ${cls}`
   return external ? (
-    <a href={href} className={base} {...(href.startsWith('http') ? { rel: 'noopener noreferrer' } : {})}>
+    <a href={href} data-magnetic className={base} {...(href.startsWith('http') ? { rel: 'noopener noreferrer' } : {})}>
       {children}
     </a>
   ) : (
-    <Link href={href} className={base}>
+    <Link href={href} data-magnetic className={base}>
       {children}
     </Link>
   )
@@ -89,7 +89,7 @@ export function Section({
       {...(id ? { id, 'aria-labelledby': `${id}-h` } : {})}
       className={tone === 'dark' ? 'bg-canopy text-mist' : ''}
     >
-      <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-[5vw] sm:py-20">
+      <div data-reveal className="mx-auto max-w-[1240px] px-4 py-14 sm:px-[5vw] sm:py-20">
         {title ? (
           <h2 id={id ? `${id}-h` : undefined} className="mb-8 text-[clamp(28px,3.6vw,46px)] leading-tight">
             {title}

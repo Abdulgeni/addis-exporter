@@ -14,7 +14,7 @@ export async function LotCard({ lot, withCompare = true }: { lot: PublicLot; wit
   const price = priceLine(lot, t('priceOnRequest'))
   return (
     <article
-      className="flex flex-col rounded-2xl border border-black/10 bg-white p-5"
+      className="lift flex flex-col rounded-2xl border border-black/10 bg-white p-5"
       aria-labelledby={`lot-${lot.lotId}`}
     >
       <div className="flex flex-wrap items-center gap-2 text-sm">

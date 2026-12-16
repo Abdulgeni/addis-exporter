@@ -1,22 +1,57 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canopy: #0c2621;
-  --color-canopy-2: #123a32;
-  --color-bean: #f4f2ea;
-  --color-bean-2: #e8ecdf;
-  --color-ink: #0e1c18;
-  --color-muted: #4b5a53;
+  /* Espresso and crema. The token names are kept from the first palette so every component keeps working:
+     canopy = darkest roast (header, dark sections), bean = crema page colour, gold = caramel, mist = cream text on roast. */
+  --color-canopy: #25140c;
+  --color-canopy-2: #3a2216;
+  --color-bean: #f8f0e4;
+  --color-bean-2: #efe3d0;
+  --color-ink: #24150d;
+  --color-muted: #66503f;
   --color-cherry: #b3122e;
-  --color-leaf: #276e50;
-  --color-gold: #c9a45c;
-  --color-gold-d: #d9b66e;
-  --color-mist: #e9efe7;
-  --color-brand: #1d3b19;
+  --color-leaf: #4a6b3a;
+  --color-gold: #a8702a;
+  --color-gold-d: #e3b27a;
+  --color-mist: #f6e9d6;
+  --color-brand: #4a2a17;
+  --color-roast: #25140c;
   --font-serif: "Fraunces Variable", "Noto Serif Ethiopic Variable", Georgia, serif;
   /* Installed Ethiopic fonts come before the web font: most phones and PCs have one, so they skip a 200 KB download. */
   --font-sans:
     "Inter Variable", "Nirmala UI", "Kefa", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", system-ui, sans-serif;
+}
+
+/* Dark mode: the same tokens, re-pointed. "white" and "black" are the card surface and the line/text tint, so every
+   bg-white card and border-black/10 line follows the theme without touching each component. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bean: #17100c;
+  --color-bean-2: #211710;
+  --color-ink: #f3e6d3;
+  --color-muted: #cdb7a0;
+  --color-white: #2a1c13;
+  --color-black: #f3e6d3;
+  --color-canopy: #0d0705;
+  --color-canopy-2: #24160e;
+  --color-cherry: #ec6a80;
+  --color-gold: #e3b27a;
+  --color-roast: #f3e6d3;
+}
+/* Parts with hard-coded drawing colours (charts, the bag designer) stay on a paper surface in dark mode. */
+.keep-light {
+  color-scheme: light;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-ink: #24150d;
+  --color-muted: #66503f;
+  --color-bean: #f8f0e4;
+  --color-bean-2: #efe3d0;
+  --color-cherry: #b3122e;
+  --color-gold: #a8702a;
+  --color-roast: #25140c;
+  background-color: #fff;
+  color: #24150d;
 }
 
 @layer base {
@@ -45,6 +80,96 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---- Motion ------------------------------------------------------------------------------------
+   Reveals only apply after MotionLayer adds .motion-ok, so the page is whole without JavaScript.
+   Each rule falls back to the final state, and reduced motion removes every animation and transition above. */
+.motion-ok [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.motion-ok [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+[data-magnetic] {
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.page-in {
+  animation: page-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+@keyframes page-in {
+  from {
+    transform: translateY(14px);
+  }
+}
+.kb {
+  animation: kb 26s ease-out both;
+  transform-origin: 60% 40%;
+}
+@keyframes kb {
+  from {
+    transform: scale(1.12);
+  }
+}
+/* A thin caramel line that grows as the page is read. Scroll-driven animation: browsers without it show nothing. */
+.scroll-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: 3px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--color-gold-d), var(--color-cherry));
+  transform: scaleX(0);
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-bar {
+    animation: grow linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes grow {
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+.lift {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.35s;
+}
+.lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgb(37 20 12 / 0.18);
+}
+.route-dash {
+  stroke-dasharray: 6 8;
+}
+.wheel-seg {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wheel-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes wheel-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes chat-in {
+  from {
+    transform: translateY(16px) scale(0.97);
+    opacity: 0;
+  }
+}
+.chat-in {
+  animation: chat-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 /* ---- Home film ------------------------------------------------------------------------------
@@ -142,7 +267,7 @@
     width: min(46vw, 560px);
     margin: 0;
     transform: translate(-50%, -62%);
-    border: 1px solid rgb(217 182 110 / 0.5);
+    border: 1px solid rgb(227 178 122 / 0.5);
     box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
   }
   .film.is-film .film-dots {
@@ -158,7 +283,7 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: rgb(233 239 231 / 0.35);
+    background: rgb(246 233 214 / 0.35);
   }
   .film.is-film .film-dots span[aria-current] {
     background: var(--color-gold-d);
@@ -176,7 +301,7 @@
   display: block;
   width: 100%;
   aspect-ratio: var(--ars);
-  background: rgb(233 239 231 / 0.06);
+  background: rgb(246 233 214 / 0.06);
 }
 @media (min-width: 701px) {
   .film-ph {

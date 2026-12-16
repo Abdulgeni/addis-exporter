@@ -41,7 +41,7 @@ export async function ReadingsChart({
   const first = eatStamp(Date.parse(readings[0].at)).slice(0, 10)
   const last = eatStamp(Date.parse(readings[readings.length - 1].at)).slice(0, 10)
   return (
-    <figure className="grid gap-2">
+    <figure className="keep-light grid gap-2 rounded-xl p-3">
       <figcaption className="font-medium">{title}</figcaption>
       <svg
         role="img"

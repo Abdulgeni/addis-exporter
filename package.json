@@ -1,6 +1,6 @@
 {
   "name": "addis-export",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Addis Exporter platform: Next.js 16 + Payload 3 multi-page site (Phase 4)",
   "type": "module",

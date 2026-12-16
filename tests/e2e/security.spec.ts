@@ -80,3 +80,21 @@ test('old WordPress addresses move permanently to the new pages', async ({ reque
   })
   expect([301, 308]).toContain(story.status())
 })
+
+test('every old WordPress address ends on a working page', async ({ request }) => {
+  for (const from of [
+    '/',
+    '/about-us/',
+    '/blog/',
+    '/coffee/',
+    '/contact-us/',
+    '/contact-roza-fashion-beauty/',
+    '/international-service/',
+    '/local-service/',
+    '/empowering-farmers-through-direct-trade-the-story-of-tokuma-coffee-farmers/',
+  ]) {
+    const res = await request.get(from)
+    expect(res.status(), from).toBe(200)
+    expect(res.url(), from).toMatch(/\/en(\/|$)/)
+  }
+})

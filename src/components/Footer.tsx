@@ -1,11 +1,12 @@
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { CONTACT } from '@/lib/contact'
+import { ThemeToggle } from './ThemeToggle'
 
 export function Footer() {
   const t = useTranslations()
   return (
-    <footer className="bg-[#07150f] px-4 py-14 text-mist sm:px-[5vw]">
+    <footer className="bg-[#160b06] px-4 py-14 text-mist sm:px-[5vw]">
       <div className="mx-auto grid max-w-[1240px] gap-10 md:grid-cols-3">
         <div>
           <img src="/brand/logo-white.svg" alt={t('meta.siteName')} width={600} height={401} className="mb-5 w-48" />
@@ -29,6 +30,8 @@ export function Footer() {
           <Link href="/legal/privacy">{t('nav.privacy')}</Link>
           <Link href="/legal/terms">{t('nav.terms')}</Link>
           <Link href="/portal">{t('nav.portal')}</Link>
+          <Link href="/tools/taste">{t('nav.taste')}</Link>
+          <ThemeToggle className="mt-2" />
         </div>
       </div>
       <p className="mx-auto mt-10 max-w-[1240px] border-t border-gold-d/20 pt-6 text-sm text-mist/70">

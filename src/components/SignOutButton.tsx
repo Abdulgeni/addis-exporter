@@ -22,7 +22,7 @@ export function SignOutButton() {
       type="button"
       onClick={out}
       disabled={busy}
-      className="min-h-11 rounded-full border border-canopy px-5 py-2 font-medium text-canopy disabled:opacity-60"
+      className="min-h-11 rounded-full border border-roast px-5 py-2 font-medium text-roast disabled:opacity-60"
     >
       {busy ? t('outBusy') : t('out')}
     </button>

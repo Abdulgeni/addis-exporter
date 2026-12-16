@@ -52,7 +52,7 @@ export default async function Page({ params }: Props) {
     <PageShell pageKey="portal" params={params}>
       <SessionBar user={user} />
       <p className="mb-6">
-        <Link href="/portal" className="font-medium text-canopy underline underline-offset-4">
+        <Link href="/portal" className="font-medium text-roast underline underline-offset-4">
           {t('shipment.back')}
         </Link>
       </p>

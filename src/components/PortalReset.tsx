@@ -72,7 +72,7 @@ export function PortalReset() {
       <div className="mx-auto grid max-w-xl gap-4 rounded-2xl border border-black/10 bg-white p-6">
         <h2 className="text-2xl">{t('invalidTitle')}</h2>
         <p role="alert">{t('invalid')}</p>
-        <Link href="/portal/forgot" className="font-medium text-canopy underline underline-offset-4">
+        <Link href="/portal/forgot" className="font-medium text-roast underline underline-offset-4">
           {t('newLink')}
         </Link>
       </div>

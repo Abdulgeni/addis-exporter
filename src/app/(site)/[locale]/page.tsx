@@ -1,5 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { HomeFilm } from '@/components/HomeFilm'
+import { OriginMap } from '@/components/home/OriginMap'
+import { StatsStrip } from '@/components/home/StatsStrip'
 import { JsonLd } from '@/components/JsonLd'
 import { pageMetadata } from '@/components/PageShell'
 import { ButtonLink, Photo, Section } from '@/components/ui'
@@ -9,6 +11,9 @@ import { organizationLd, websiteLd } from '@/lib/seo'
 import { SITES } from '@/lib/sites'
 
 export const generateMetadata = pageMetadata('home')
+
+const GERA = SITES.filter((s) => s.place.includes('Gera')).map((s) => s.name)
+const SOUTH = SITES.filter((s) => !s.place.includes('Gera')).map((s) => s.name)
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
@@ -34,7 +39,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             width={1920}
             height={1200}
             fetchPriority="high"
-            className="absolute inset-0 -z-10 h-full w-full object-cover"
+            className="kb absolute inset-0 -z-10 h-full w-full object-cover"
           />
         </picture>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-canopy via-canopy/70 via-55% to-transparent" />
@@ -53,6 +58,18 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
+      <StatsStrip
+        title={t('stats.title')}
+        certsTitle={t('stats.certsTitle')}
+        certs={t('stats.certs')}
+        stats={[
+          { id: 'since', value: 1972, label: t('stats.since'), plain: true },
+          { id: 'years', value: new Date().getFullYear() - 1972, label: t('stats.years') },
+          { id: 'sites', value: SITES.length, label: t('stats.sites') },
+          { id: 'languages', value: 3, label: t('stats.languages') },
+        ]}
+      />
+
       <HomeFilm
         title={t('home.filmTitle')}
         intro={t('home.filmIntro')}
@@ -61,10 +78,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         deviceLabel={t('film.device')}
       />
 
+      <Section id="origin" title={t('originMap.title')}>
+        <OriginMap geraSites={GERA} southSites={SOUTH} />
+      </Section>
+
       <Section id="what" title={t('home.whatWeDo')}>
         <div className="grid gap-8 md:grid-cols-2">
           {cards.map((c) => (
-            <article key={c.k} className="overflow-hidden rounded-2xl border border-black/10 bg-white">
+            <article key={c.k} className="lift overflow-hidden rounded-2xl border border-black/10 bg-white">
               <Photo photo={c.photo} sizes="(min-width: 768px) 600px, 100vw" />
               <div className="p-6">
                 <h3 className="text-3xl">{t(`servicesHub.${c.k}.title`)}</h3>
@@ -114,6 +135,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <Photo photo={PHOTO.direct} />
           </div>
         </div>
+      </Section>
+
+      <Section id="taste" title={t('home2.tasteTitle')}>
+        <p className="mb-6 max-w-[60ch] text-lg">{t('home2.tasteText')}</p>
+        <ButtonLink href="/tools/taste">{t('taste.cta')}</ButtonLink>
       </Section>
 
       <Section id="contact" title={t('home.contactTitle')} tone="dark">

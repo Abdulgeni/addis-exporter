@@ -32,7 +32,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           <ol className="mt-4 grid gap-3">
             {steps.map((s, i) => (
               <li key={s} className="flex gap-3">
-                <span aria-hidden="true" className="font-mono text-canopy">
+                <span aria-hidden="true" className="font-mono text-roast">
                   {i + 1}
                 </span>
                 <span>{s}</span>

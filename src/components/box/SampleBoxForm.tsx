@@ -152,7 +152,7 @@ export function SampleBoxForm({ dhlNote }: { dhlNote: string }) {
           <input type="checkbox" name="consent" required className="mt-1 size-5" />
           <span>{f('consent')}</span>
         </label>
-        <p role="alert" className="min-h-6 text-[#7a2a12]">
+        <p role="alert" className="min-h-6 text-cherry">
           {error}
         </p>
         <button

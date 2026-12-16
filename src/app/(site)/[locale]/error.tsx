@@ -37,7 +37,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         </button>
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center rounded-full border border-canopy px-6 py-2 font-medium"
+          className="inline-flex min-h-11 items-center rounded-full border border-roast px-6 py-2 font-medium"
         >
           {t('home')}
         </Link>

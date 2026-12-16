@@ -88,7 +88,7 @@ export default async function Passport({ params }: Props) {
               <h2 id="flav" className="text-2xl">
                 {t('flavour')}
               </h2>
-              <div className="mt-4 text-canopy">
+              <div className="mt-4 text-roast">
                 <FlavourRadar values={lot.flavour} labels={labels} ariaLabel={t('radarLabel', { lot: lot.lotId })} />
               </div>
             </section>

@@ -4,7 +4,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { type PageKey, pageByKey } from '@/lib/pages'
 import { alternatesFor, breadcrumbLd, socialFor } from '@/lib/seo'
 
-const BUILT = new Set(['M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'])
+const BUILT = new Set(['M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11'])
 
 type Params = { params: Promise<{ locale: string }> }
 
@@ -44,7 +44,11 @@ export async function PageShell({
           )}
         />
       )}
-      <section className="bg-canopy px-4 pt-16 pb-14 text-mist sm:px-[5vw]">
+      <section className="relative isolate overflow-hidden bg-canopy px-4 pt-16 pb-14 text-mist sm:px-[5vw]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(60%_90%_at_88%_0%,rgb(227_178_122/0.2),transparent_70%)]"
+        />
         <div className="mx-auto max-w-[1240px]">
           <h1 className="text-[clamp(38px,5.4vw,72px)] leading-[1.02]">{t(`pages.${pageKey}.title`)}</h1>
           <p className="mt-5 max-w-[60ch] text-lg text-mist/85">{t(`pages.${pageKey}.lead`)}</p>

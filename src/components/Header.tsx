@@ -4,12 +4,13 @@ import { PAGES } from '@/lib/pages'
 import { SampleBoxLink } from './box/SampleBoxLink'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { NavLink } from './NavLink'
+import { ThemeToggle } from './ThemeToggle'
 
 export function Header() {
   const t = useTranslations()
   const nav = PAGES.filter((p) => p.nav)
   return (
-    <header className="sticky top-0 z-30 bg-canopy/95 text-mist backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-gold-d/15 bg-canopy/95 text-mist backdrop-blur">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-gold-d focus:px-3 focus:py-2 focus:text-canopy"
@@ -36,6 +37,7 @@ export function Header() {
         <div className="ml-auto flex items-center gap-1.5 min-[400px]:gap-2 sm:gap-3 lg:ml-0">
           <SampleBoxLink />
           <LanguageSwitcher />
+          <ThemeToggle className="hidden min-[420px]:grid" />
           <details className="relative lg:hidden">
             <summary className="cursor-pointer list-none rounded-full border border-mist/40 px-2.5 py-2 text-sm min-[400px]:px-3 sm:px-4">
               {t('common.menu')}

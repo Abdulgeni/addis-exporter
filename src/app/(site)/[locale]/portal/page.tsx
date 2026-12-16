@@ -43,7 +43,7 @@ export default async function Page({ params }: Props) {
       {user.role === 'admin' ? (
         <p className="rounded-2xl border border-black/10 bg-white p-6">
           {t('admin.text')}{' '}
-          <a href="/admin" className="font-medium text-canopy underline underline-offset-4">
+          <a href="/admin" className="font-medium text-roast underline underline-offset-4">
             {t('admin.link')}
           </a>
         </p>

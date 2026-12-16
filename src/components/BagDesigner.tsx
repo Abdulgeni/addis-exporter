@@ -129,7 +129,7 @@ export function BagDesigner() {
               className="peer sr-only"
             />
             <span
-              className="grid size-11 cursor-pointer place-items-center rounded-full border-2 border-black/25 peer-checked:ring-4 peer-checked:ring-canopy peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2"
+              className="grid size-11 cursor-pointer place-items-center rounded-full border-2 border-black/25 peer-checked:ring-4 peer-checked:ring-roast peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2"
               style={{ background: i.hex }}
             >
               <span className="sr-only">{i.name}</span>
@@ -141,7 +141,7 @@ export function BagDesigner() {
   )
 
   return (
-    <div className="grid gap-14">
+    <div className="keep-light grid gap-14 rounded-2xl p-4 sm:p-6">
       <p className="max-w-[68ch] text-lg">{t('intro')}</p>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,420px)_1fr]">
         <div className="lg:sticky lg:top-24 lg:self-start">
@@ -176,7 +176,7 @@ export function BagDesigner() {
               />
               <span className="text-sm text-black/70">{t('logo.help')}</span>
             </label>
-            <p role="alert" className="min-h-5 text-[#7a2a12]">
+            <p role="alert" className="min-h-5 text-cherry">
               {logoError}
             </p>
             {logo ? (

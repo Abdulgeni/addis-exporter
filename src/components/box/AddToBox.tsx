@@ -34,11 +34,11 @@ export function AddToBox({
           const r = addItem({ lotId, name, process })
           setMsg(r.ok ? '' : r.reason === 'full' ? t('boxFull') : '')
         }}
-        className="inline-flex min-h-11 items-center rounded-full border border-canopy px-5 py-2 font-medium aria-pressed:bg-canopy aria-pressed:text-mist"
+        className="inline-flex min-h-11 items-center rounded-full border border-roast px-5 py-2 font-medium aria-pressed:bg-canopy aria-pressed:text-mist"
       >
         {inBox ? t('inBox') : t('addToBox')}
       </button>
-      <p role="status" className="mt-1 text-sm text-[#7a2a12]">
+      <p role="status" className="mt-1 text-sm text-cherry">
         {msg}
       </p>
     </div>

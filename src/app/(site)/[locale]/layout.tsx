@@ -8,10 +8,15 @@ import { notFound } from 'next/navigation'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import type React from 'react'
+import { ChatAssistant } from '@/components/ChatAssistant'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
+import { MotionLayer } from '@/components/MotionLayer'
 import { SmoothScroll } from '@/components/SmoothScroll'
 import { routing } from '@/i18n/routing'
+
+const THEME_SCRIPT =
+  "try{var t=localStorage.getItem('ae-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}"
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -40,19 +45,26 @@ export default async function LocaleLayout({
   setRequestLocale(locale)
   const t = await getTranslations('common')
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        {/* Sets the colour theme before the first paint so a dark-mode visitor never sees a light flash. */}
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string with no user input */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-screen">
         <NextIntlClientProvider>
           <Header />
           <main id="main">
             {locale !== 'en' ? (
-              <p role="note" className="bg-[#f7e9c8] px-4 py-2 text-sm text-[#3d2e0e] sm:px-[5vw]">
+              <p role="note" className="bg-[#f1dcb8] px-4 py-2 text-sm text-[#3a2410] sm:px-[5vw]">
                 {t('placeholderNotice', { language: t(`languages.${locale}`) })}
               </p>
             ) : null}
             {children}
           </main>
           <Footer />
+          <ChatAssistant />
+          <MotionLayer />
           <SmoothScroll />
         </NextIntlClientProvider>
       </body>

@@ -52,7 +52,7 @@ export async function BuyerDashboard({ data }: { data: BuyerOverview }) {
                   key="open"
                   href={`/portal/shipments/${s.id}`}
                   aria-label={t('buyer.shipments.openFor', { device: s.deviceId })}
-                  className="font-medium text-canopy underline underline-offset-4"
+                  className="font-medium text-roast underline underline-offset-4"
                 >
                   {s.deviceId}
                 </Link>,

@@ -31,6 +31,7 @@
     "addisCoffeeProject": "ADDIS Coffee Project",
     "traceIq": "Trace IQ",
     "juteBag": "Jute bag designer",
+    "taste": "Find your coffee",
     "visits": "Visits",
     "journal": "Journal",
     "contact": "Contact",
@@ -81,6 +82,10 @@
     "traceIq": {
       "title": "Trace IQ telemetry",
       "lead": "Container temperature, humidity and location every 30 minutes, for up to 90 days."
+    },
+    "taste": {
+      "title": "Find your coffee",
+      "lead": "Pick the flavours you enjoy and see which of our lots fit your taste."
     },
     "juteBag": {
       "title": "Jute bag designer",
@@ -1099,5 +1104,127 @@
     "retry": "Try again",
     "home": "Back to the home page",
     "ref": "Reference"
+  },
+  "theme": {
+    "dark": "Dark mode"
+  },
+  "assistant": {
+    "open": "Ask us: the Addis Exporter guide",
+    "openShort": "Ask us",
+    "title": "Addis Exporter guide",
+    "close": "Close the guide",
+    "intro": "I answer from what this website says. For anything else I will point you to the team.",
+    "quick": "Quick questions",
+    "placeholder": "Type a question",
+    "send": "Send",
+    "you": "You",
+    "guide": "Guide",
+    "privacy": "Nothing you type here is sent or stored. It stays in this window.",
+    "email": "Email the team",
+    "call": "Call the team",
+    "reset": "Start again",
+    "chips": {
+      "samples": "Sample box",
+      "offer": "The offer list",
+      "price": "Prices",
+      "visits": "Visits",
+      "services": "Services",
+      "sites": "Our sites",
+      "taste": "Find my coffee",
+      "contact": "Contact"
+    },
+    "a": {
+      "hello": "Hello, and welcome to Addis Exporter. What would you like to know?",
+      "samples": "A sample box holds up to 5 samples. Add lots from the offer list, then send the request: the team reads every one and replies by email. No payment is taken. Samples ship by DHL. [PLACEHOLDER — client to supply courier terms]",
+      "offer": "The offer list shows traceable lots owned by their producers, with cupping score, grade, bags and tasting notes. Lots marked Illustrative are examples of what we offer, not offers of sale.",
+      "price": "Prices are set by each producer and shared on request, so I cannot quote one here. Lots from Tokuma Coffee Farmers show the producer as exporter of record. Write to the team and they will pass your request on.",
+      "quote": "A purchase starts as a conversation with the team. No payment is taken on this website. For bags, Ecotact packaging, Trace IQ units, milling, storage, quality control or packaging documents, send a quote request from the service page.",
+      "visits": "Visits are by request. Send the dates you can travel and the session you want: cupping, an origin trip, or something else. The team reviews each request by hand and confirms one date. Nothing is booked until you receive their email. Times are Addis Ababa time (EAT, UTC+3).",
+      "local": "Local services: the Mill, local quality control and Ecotact packaging.",
+      "international": "International services: coffee sourcing, international quality control, buyer visits and logistics.",
+      "services": "We offer two kinds of service. Local: the Mill, local quality control and Ecotact packaging. International: coffee sourcing, international quality control, buyer visits and logistics.",
+      "traceIq": "Trace IQ logs location, temperature and humidity every 30 minutes for up to 90 days. Addis Exporter is the official Ethiopian distributor. The demo on this site uses simulated readings.",
+      "jute": "The jute bag designer lets you design a coffee bag and ask for a quote. Real specifications come from the team after you send it.",
+      "sites": "Six sites in Gera and southern Ethiopia, plus a wider network of washing and drying stations. The map shows them at zone level.",
+      "direct": "Addis Direct: Tokuma Coffee Farmers export their own coffee and keep their proceeds. Addis Exporter provides training, quality control and logistics as paid services.",
+      "about": "Addis Exporter was established in 1972 in Addis Ababa and has more than 50 years in the Ethiopian coffee industry.",
+      "contact": "You can reach the team in Addis Ababa by email or phone.",
+      "languages": "This site is available in English, Amharic and Afaan Oromoo. Translations are still being prepared, so some text shows in English.",
+      "taste": "Try the taste matcher: pick the flavours you enjoy and it suggests lots from the offer list.",
+      "certs": "I do not have a certificate list to share yet. [PLACEHOLDER — client to supply] Please ask the team.",
+      "fallback": "I can only answer from what this website says, and I do not have that. A person on the team can help."
+    },
+    "links": {
+      "samples": "Open the sample box",
+      "offer": "See the offer list",
+      "visits": "Request a visit",
+      "contact": "Contact page",
+      "local": "Local services",
+      "international": "International services",
+      "traceIq": "Trace IQ",
+      "jute": "Jute bag designer",
+      "sites": "Our sites",
+      "direct": "Addis Direct",
+      "about": "About us",
+      "taste": "Find your coffee"
+    }
+  },
+  "taste": {
+    "intro": "Tell us what you enjoy in a cup. Tap the wheel or tick the boxes, and we suggest lots from the offer list. Lots marked Illustrative are examples, not offers of sale.",
+    "wheelLabel": "Flavour wheel",
+    "pick": "Flavours I enjoy",
+    "reset": "Clear my choices",
+    "axes": {
+      "florals": "Florals",
+      "fruit": "Fruit",
+      "acidity": "Acidity",
+      "sweetness": "Sweetness",
+      "body": "Body",
+      "finish": "Finish"
+    },
+    "notes": {
+      "florals": "jasmine, bergamot, elderflower",
+      "fruit": "blueberry, peach, citrus",
+      "acidity": "bright, citric, lively",
+      "sweetness": "honey, caramel, brown sugar",
+      "body": "silky, creamy, syrupy",
+      "finish": "clean, lingering, tea-like"
+    },
+    "centre": "Taste",
+    "none": "Pick at least one flavour to see suggestions.",
+    "results": "Lots that fit your taste",
+    "match": "Fit {pct}%",
+    "score": "Cupping score {score}",
+    "view": "Open the passport",
+    "empty": "No lots are listed right now. Please come back soon, or write to us.",
+    "chosen": "{count, plural, =0 {No flavours chosen} one {1 flavour chosen} other {# flavours chosen}}",
+    "fitNote": "Fit is the average of each lot's own flavour scores on the flavours you picked, out of 10.",
+    "cta": "Try the taste matcher"
+  },
+  "originMap": {
+    "title": "From the hills to the port",
+    "intro": "Our sites are in Gera and southern Ethiopia. The map shows zones, not exact farm positions, and is a drawing, not a navigation map.",
+    "alt": "A drawn map of Ethiopia showing the Gera zone in the south-west, southern Ethiopia, and Addis Ababa in the centre, with a route from the sites to Addis Ababa and on towards the port.",
+    "gera": "Gera zone",
+    "south": "Southern Ethiopia",
+    "addis": "Addis Ababa",
+    "port": "To the port [PLACEHOLDER — client to confirm the export route]",
+    "listTitle": "Where the sites are",
+    "geraSites": "Gera zone: {sites}",
+    "southSites": "Southern Ethiopia: {sites}",
+    "play": "Replay the journey"
+  },
+  "stats": {
+    "title": "Addis Exporter in numbers",
+    "since": "Established",
+    "years": "Years in the coffee trade",
+    "sites": "Sites in Gera and southern Ethiopia",
+    "languages": "Site languages",
+    "certsTitle": "Certificates and memberships",
+    "certs": "[PLACEHOLDER — client to supply the certificates and memberships to show here]"
+  },
+  "home2": {
+    "tasteTitle": "Not sure what to choose?",
+    "tasteText": "Tell us the flavours you love and we will suggest lots from the offer list."
   }
 }
