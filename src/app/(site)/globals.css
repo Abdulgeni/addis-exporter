@@ -1,21 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  /* Espresso and crema. The token names are kept from the first palette so every component keeps working:
-     canopy = darkest roast (header, dark sections), bean = crema page colour, gold = caramel, mist = cream text on roast. */
-  --color-canopy: #25140c;
-  --color-canopy-2: #3a2216;
-  --color-bean: #f8f0e4;
-  --color-bean-2: #efe3d0;
-  --color-ink: #24150d;
-  --color-muted: #66503f;
-  --color-cherry: #b3122e;
-  --color-leaf: #4a6b3a;
-  --color-gold: #a8702a;
-  --color-gold-d: #e3b27a;
-  --color-mist: #f6e9d6;
-  --color-brand: #4a2a17;
-  --color-roast: #25140c;
+  /* Forest and Gold. The token names are kept from the earlier palettes so every component keeps working:
+     canopy = deep forest (header, hero, footer), bean = warm ivory page, gold = antique gold, mist = pale text on forest.
+     Cherry is only for buttons and small alerts. */
+  --color-canopy: #0c2621;
+  --color-canopy-2: #123a32;
+  --color-bean: #f6f3e9;
+  --color-bean-2: #ebe8d8;
+  --color-ink: #0e1c18;
+  --color-muted: #44544d;
+  --color-cherry: #a8102a;
+  --color-leaf: #276e50;
+  --color-gold: #7d5f18;
+  --color-gold-d: #d9b66e;
+  --color-mist: #eef2e8;
+  --color-brand: #1d3b19;
+  --color-roast: #0c2621;
   --font-serif: "Fraunces Variable", "Noto Serif Ethiopic Variable", Georgia, serif;
   /* Installed Ethiopic fonts come before the web font: most phones and PCs have one, so they skip a 200 KB download. */
   --font-sans:
@@ -26,32 +27,32 @@
    bg-white card and border-black/10 line follows the theme without touching each component. */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-bean: #17100c;
-  --color-bean-2: #211710;
-  --color-ink: #f3e6d3;
-  --color-muted: #cdb7a0;
-  --color-white: #2a1c13;
-  --color-black: #f3e6d3;
-  --color-canopy: #0d0705;
-  --color-canopy-2: #24160e;
-  --color-cherry: #ec6a80;
-  --color-gold: #e3b27a;
-  --color-roast: #f3e6d3;
+  --color-bean: #0a1a16;
+  --color-bean-2: #10261f;
+  --color-ink: #ece8d8;
+  --color-muted: #b9c4bb;
+  --color-white: #14302a;
+  --color-black: #ece8d8;
+  --color-canopy: #061411;
+  --color-canopy-2: #0c2822;
+  --color-cherry: #ee7088;
+  --color-gold: #d9b66e;
+  --color-roast: #ece8d8;
 }
 /* Parts with hard-coded drawing colours (charts, the bag designer) stay on a paper surface in dark mode. */
 .keep-light {
   color-scheme: light;
   --color-white: #ffffff;
   --color-black: #000000;
-  --color-ink: #24150d;
-  --color-muted: #66503f;
-  --color-bean: #f8f0e4;
-  --color-bean-2: #efe3d0;
-  --color-cherry: #b3122e;
-  --color-gold: #a8702a;
-  --color-roast: #25140c;
+  --color-ink: #0e1c18;
+  --color-muted: #44544d;
+  --color-bean: #f6f3e9;
+  --color-bean-2: #ebe8d8;
+  --color-cherry: #a8102a;
+  --color-gold: #7d5f18;
+  --color-roast: #0c2621;
   background-color: #fff;
-  color: #24150d;
+  color: #0e1c18;
 }
 
 @layer base {
@@ -116,7 +117,7 @@ html[data-theme="dark"] {
     transform: scale(1.12);
   }
 }
-/* A thin caramel line that grows as the page is read. Scroll-driven animation: browsers without it show nothing. */
+/* A thin gold line that grows as the page is read. Scroll-driven animation: browsers without it show nothing. */
 .scroll-bar {
   position: fixed;
   inset: 0 0 auto 0;
@@ -145,7 +146,7 @@ html[data-theme="dark"] {
 }
 .lift:hover {
   transform: translateY(-4px);
-  box-shadow: 0 18px 40px rgb(37 20 12 / 0.18);
+  box-shadow: 0 18px 40px rgb(12 38 33 / 0.18);
 }
 .route-dash {
   stroke-dasharray: 6 8;
@@ -267,7 +268,7 @@ html[data-theme="dark"] {
     width: min(46vw, 560px);
     margin: 0;
     transform: translate(-50%, -62%);
-    border: 1px solid rgb(227 178 122 / 0.5);
+    border: 1px solid rgb(217 182 110 / 0.5);
     box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
   }
   .film.is-film .film-dots {

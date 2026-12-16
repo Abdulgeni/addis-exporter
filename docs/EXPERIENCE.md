@@ -1,21 +1,44 @@
-# M11: experience
+# M11 and M12: experience, palette and backdrops
 
 What changed in the look and feel, and what each new part does and does not do. Nothing here needs a database change or a new package.
 
-## Palette: espresso and crema
+## Palette: Forest and Gold (M12)
 
-The colours are design tokens in `src/app/(site)/globals.css` (`@theme`). The token names from the first palette were kept so
-every component keeps working; only the values changed.
+The first M11 build used an espresso palette. It was replaced in M12 by Forest and Gold, taken from the original logo and
+site. The colours are design tokens in `src/app/(site)/globals.css` (`@theme`). The token names were kept across all three
+palettes so every component keeps working; only the values changed.
 
-| Token                | Role                                                              | Light value          |
-| -------------------- | ----------------------------------------------------------------- | -------------------- |
-| `canopy`, `canopy-2` | Darkest roast: header, hero, dark sections, footer                | `#25140c`, `#3a2216` |
-| `bean`, `bean-2`     | Crema page colour and a slightly deeper cream for cards and chips | `#f8f0e4`, `#efe3d0` |
-| `ink`, `muted`       | Text                                                              | `#24150d`, `#66503f` |
-| `cherry`             | Roasted cherry: buttons and marks                                 | `#b3122e`            |
-| `gold`, `gold-d`     | Caramel (on cream) and light caramel (on roast)                   | `#a8702a`, `#e3b27a` |
-| `mist`               | Cream text on roast                                               | `#f6e9d6`            |
-| `roast`              | Text and outlines that must follow the theme                      | `#25140c`            |
+| Token                | Role                                                       | Light value          |
+| -------------------- | ---------------------------------------------------------- | -------------------- |
+| `canopy`, `canopy-2` | Deep forest: header, hero, dark sections, footer           | `#0c2621`, `#123a32` |
+| `bean`, `bean-2`     | Warm ivory page colour and a deeper ivory for cards, chips | `#f6f3e9`, `#ebe8d8` |
+| `ink`, `muted`       | Text                                                       | `#0e1c18`, `#44544d` |
+| `cherry`             | Coffee-cherry red: buttons and small alerts only           | `#a8102a`            |
+| `gold`, `gold-d`     | Antique gold (on ivory) and light gold (on forest)         | `#7d5f18`, `#d9b66e` |
+| `mist`               | Pale text on forest                                        | `#eef2e8`            |
+| `roast`              | Text and outlines that must follow the theme               | `#0c2621`            |
+
+## Page backdrops (M12)
+
+Every page except the home page has its own coffee drawing, so no two pages look alike. The drawings are made in code
+(`src/components/Backdrop.tsx`), so there are no image files to download. The page-to-drawing map is
+`src/lib/backdrops.ts` (`PAGE_BACKDROP`); a test fails if a page has none or two pages share one.
+
+| Page                | Drawing                     | Page              | Drawing                        |
+| ------------------- | --------------------------- | ----------------- | ------------------------------ |
+| About               | Coffee branch with cherries | Trace IQ          | Signal arcs and a reading line |
+| Services            | Rising steam                | Jute bag designer | Woven jute                     |
+| Local services      | Grinder burrs               | Taste matcher     | Cupping rings                  |
+| International       | Globe and trade routes      | Visits            | Compass and a route            |
+| Offer list (coffee) | Scattered beans             | Journal           | Coffee-ring stains             |
+| Sites               | Altitude contour lines      | Contact           | Ripples from a corner          |
+| Addis Direct        | Seedlings in rows           | Sample box        | Rows of coffee pouches         |
+| Coffee Project      | Terraced hillside           | Portal            | Honeycomb                      |
+| Privacy             | Fine diagonal weave         | Terms             | Dot grid                       |
+
+Where the site has a fitting photograph, it is laid under the drawing at low strength (`PAGE_PHOTO`, each file under
+120 KB, lazy-loaded, low priority). The drawings are still, hidden from screen readers, and drawn fainter when they
+repeat densely, so the heading and lead text keep their contrast. The home page keeps its photo hero.
 
 Every text and background pair was checked by axe on every page, in light and in dark (`tests/e2e/a11y.spec.ts`,
 `tests/e2e/experience.spec.ts`). Text over photographs was measured by sampling pixels.

@@ -23,9 +23,9 @@ function arc(i: number, n: number) {
   return `M${x0},${y0} A${R_OUT},${R_OUT} 0 0 1 ${x1},${y1} L${x2},${y2} A${R_IN},${R_IN} 0 0 0 ${x3},${y3} Z`
 }
 
-// Segment fills run from light caramel to deep roast so the wheel reads as one family; picked segments turn cherry.
-const FILL = ['#e8c08a', '#dcab70', '#cf9857', '#b8803f', '#8f5d2c', '#6b4220']
-const TEXT = ['#25140c', '#25140c', '#25140c', '#ffffff', '#ffffff', '#ffffff']
+// Segment fills run from light gold to deep forest so the wheel reads as one family; picked segments turn cherry.
+const FILL = ['#e6d29c', '#d3bd7e', '#a9bf8a', '#6f9f7a', '#3f7a64', '#1f5547']
+const TEXT = ['#0c2621', '#0c2621', '#0c2621', '#0c2621', '#ffffff', '#ffffff']
 
 export function TasteMatcher({ lots }: { lots: TasteLot[] }) {
   const t = useTranslations('taste')
@@ -60,7 +60,7 @@ export function TasteMatcher({ lots }: { lots: TasteLot[] }) {
                 <path
                   d={arc(i, n)}
                   fill={on ? '#b3122e' : FILL[i]}
-                  stroke="#f8f0e4"
+                  stroke="#f6f3e9"
                   strokeWidth="2"
                   className="transition-colors duration-300"
                 />
@@ -78,14 +78,14 @@ export function TasteMatcher({ lots }: { lots: TasteLot[] }) {
               </g>
             )
           })}
-          <circle cx={C} cy={C} r={R_IN - 6} fill="#25140c" />
+          <circle cx={C} cy={C} r={R_IN - 6} fill="#0c2621" />
           <text
             x={C}
             y={C}
             textAnchor="middle"
             dominantBaseline="middle"
             fontSize="16"
-            fill="#f6e9d6"
+            fill="#eef2e8"
             fontFamily="serif"
           >
             {t('centre')}

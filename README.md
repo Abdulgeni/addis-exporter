@@ -66,11 +66,13 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
 - Phase 4, module M10: launch. A health check for uptime monitors (`/api/health`), permanent redirects from
   old WordPress addresses (`src/lib/redirects.ts`), and `docs/LAUNCH.md`: client confirmations, accounts and settings,
   email DNS, Cloudflare, a staging rehearsal with a restore test, cut-over and rollback steps, and monitoring.
-- Phase 4, module M11 (this build): experience. An espresso-and-crema palette with a dark mode that follows the device,
+- Phase 4, module M11: experience. A colour palette (replaced in M12) with a dark mode that follows the device,
   scroll reveals, magnetic buttons, page transitions and a reading-progress line (all off for reduced motion); a guided
   assistant on every page that answers only from the site's own facts and sends nothing anywhere; a flavour wheel and
   taste matcher at `/tools/taste`; an animated map of the sites; and a numbers strip that uses confirmed facts only.
   No database migration and no new packages. Details and open client items are in `docs/EXPERIENCE.md`.
+- Phase 4, module M12 (this build): palette and backdrops. A Forest and Gold palette taken from the original logo (light and
+  dark), and a different coffee drawing behind every page, made in code. No migration and no new packages.
 
 ## Requirements
 

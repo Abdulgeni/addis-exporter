@@ -56,7 +56,7 @@ export default async function LocaleLayout({
           <Header />
           <main id="main">
             {locale !== 'en' ? (
-              <p role="note" className="bg-[#f1dcb8] px-4 py-2 text-sm text-[#3a2410] sm:px-[5vw]">
+              <p role="note" className="bg-[#efe3bd] px-4 py-2 text-sm text-[#2d2410] sm:px-[5vw]">
                 {t('placeholderNotice', { language: t(`languages.${locale}`) })}
               </p>
             ) : null}
