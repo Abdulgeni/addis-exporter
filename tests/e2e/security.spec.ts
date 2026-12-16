@@ -63,3 +63,20 @@ test('the admin sign-in page works under the policy', async ({ page }) => {
   await expect(page.locator('input[name="email"], input#field-email').first()).toBeVisible()
   expect(await report()).toEqual([])
 })
+
+test('the health check answers 200 and says nothing else', async ({ request }) => {
+  const res = await request.get('/api/health')
+  expect(res.status()).toBe(200)
+  expect(await res.json()).toEqual({ ok: true })
+  expect(res.headers()['cache-control']).toContain('no-store')
+})
+
+test('old WordPress addresses move permanently to the new pages', async ({ request }) => {
+  const about = await request.get('/about-us', { maxRedirects: 0 })
+  expect(about.status()).toBe(308)
+  expect(about.headers().location).toBe('/en/about')
+  const story = await request.get('/empowering-farmers-through-direct-trade-the-story-of-tokuma-coffee-farmers/', {
+    maxRedirects: 0,
+  })
+  expect([301, 308]).toContain(story.status())
+})

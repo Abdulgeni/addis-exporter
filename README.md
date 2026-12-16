@@ -57,12 +57,15 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
   Everyone else's data is invisible by rule, not just by page (tested by signing in as each role). Accounts are made
   by staff in `/admin`. Sign-in locks after five wrong passwords. No database migration. To see it working:
   `PORTAL_DEMO=add pnpm seed:portal-demo` on a development database (see `docs/PORTAL.md`).
-- Phase 4, module M9 (this build): hardening. Security headers and a content security policy; form limits shared
+- Phase 4, module M9: hardening. Security headers and a content security policy; form limits shared
   across servers (Postgres) with a per-email cap; self-service password reset and one password rule; sitemap, robots,
   canonical and `hreflang` links, social cards, JSON-LD and generated share images; optional Sentry error reporting that
   strips personal data; draft privacy and terms pages; an automated WCAG 2.2 AA test (axe, keyboard, focus, reduced
   motion, 320 px) and a load test. New database migration: run `pnpm migrate`. New settings are listed in
   `.env.example`; what to set and what is still open is in `docs/HARDENING.md`.
+- Phase 4, module M10 (this build): launch. A health check for uptime monitors (`/api/health`), permanent redirects from
+  old WordPress addresses (`src/lib/redirects.ts`), and `docs/LAUNCH.md`: client confirmations, accounts and settings,
+  email DNS, Cloudflare, a staging rehearsal with a restore test, cut-over and rollback steps, and monitoring.
 
 ## Requirements
 
@@ -103,6 +106,7 @@ database for the migrations. Change the model with `pnpm migrate:create <name>` 
 
     brand/                       vector logo (green, white, mark, favicon), rebuilt from the original
     docs/PHASE-3-PLAN.md         stack, pages, data model, API, milestones
+    docs/LAUNCH.md               launch checklist, DNS cut-over, rollback, monitoring
     docs/HARDENING.md            security, rate limits, password reset, Sentry, SEO, accessibility, load test
     messages/{en,am,om}.json     interface text; am and om fall back to English
     public/brand, public/media   logo files and photos served by the app

@@ -4,7 +4,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { type PageKey, pageByKey } from '@/lib/pages'
 import { alternatesFor, breadcrumbLd, socialFor } from '@/lib/seo'
 
-const BUILT = new Set(['M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9'])
+const BUILT = new Set(['M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'])
 
 type Params = { params: Promise<{ locale: string }> }
 

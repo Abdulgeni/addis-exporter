@@ -1,6 +1,7 @@
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
+import { LEGACY_REDIRECTS } from './src/lib/redirects'
 import { securityHeaders } from './src/lib/security-headers'
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
@@ -15,6 +16,9 @@ const nextConfig: NextConfig = {
   experimental: { globalNotFound: true },
   poweredByHeader: false,
   images: { formats: ['image/avif', 'image/webp'] },
+  async redirects() {
+    return LEGACY_REDIRECTS.map((r) => ({ source: r.from, destination: r.to, permanent: true }))
+  },
   async headers() {
     // Next.js applies the last matching rule when two set the same header, so the admin rule comes second.
     return [
