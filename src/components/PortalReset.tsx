@@ -58,7 +58,7 @@ export function PortalReset() {
   if (token === null) return <div className="mx-auto max-w-xl" aria-busy="true" />
   if (done) {
     return (
-      <div className="mx-auto grid max-w-xl gap-4 rounded-2xl border border-black/10 bg-white p-6">
+      <div className="mx-auto grid max-w-xl gap-4 card-tex rounded-2xl border border-black/10 bg-white p-6">
         <h2 className="text-2xl">{t('doneTitle')}</h2>
         <p role="status">{t('done')}</p>
         <Link href="/portal" className="min-h-11 w-fit rounded-full bg-canopy px-6 py-2 font-medium text-mist">
@@ -69,7 +69,7 @@ export function PortalReset() {
   }
   if (!token) {
     return (
-      <div className="mx-auto grid max-w-xl gap-4 rounded-2xl border border-black/10 bg-white p-6">
+      <div className="mx-auto grid max-w-xl gap-4 card-tex rounded-2xl border border-black/10 bg-white p-6">
         <h2 className="text-2xl">{t('invalidTitle')}</h2>
         <p role="alert">{t('invalid')}</p>
         <Link href="/portal/forgot" className="font-medium text-roast underline underline-offset-4">
@@ -82,7 +82,7 @@ export function PortalReset() {
     <form
       onSubmit={submit}
       aria-labelledby="reset-h"
-      className="mx-auto grid max-w-xl gap-5 rounded-2xl border border-black/10 bg-white p-6"
+      className="mx-auto grid max-w-xl gap-5 card-tex rounded-2xl border border-black/10 bg-white p-6"
     >
       <h2 id="reset-h" className="text-2xl">
         {t('title')}

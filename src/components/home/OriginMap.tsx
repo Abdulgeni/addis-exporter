@@ -89,7 +89,7 @@ export function OriginMap({ geraSites, southSites, heading: Heading = 'h3' }: Pr
     <g>
       <circle cx={x} cy={y} r="16" fill="#b3122e" fillOpacity="0.2" />
       <circle cx={x} cy={y} r="7" fill="#b3122e" stroke="#ffffff" strokeWidth="2" />
-      <text x={x + dx} y={y + 5} textAnchor={anchor} fill="#0c2621" fontSize="16" fontWeight="600">
+      <text x={x + dx} y={y + 5} textAnchor={anchor} fill="#16100b" fontSize="16" fontWeight="600">
         {label}
       </text>
     </g>
@@ -101,11 +101,11 @@ export function OriginMap({ geraSites, southSites, heading: Heading = 'h3' }: Pr
         <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="img" aria-label={t('alt')} className="h-auto w-full">
           <defs>
             <linearGradient id="om-land" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#e8ecd2" />
-              <stop offset="1" stopColor="#b9cfa3" />
+              <stop offset="0" stopColor="#e6eee7" />
+              <stop offset="1" stopColor="#9ec4ad" />
             </linearGradient>
           </defs>
-          <path d={outlinePath()} fill="url(#om-land)" stroke="#276e50" strokeWidth="2" strokeLinejoin="round" />
+          <path d={outlinePath()} fill="url(#om-land)" stroke="#7d3e23" strokeWidth="2" strokeLinejoin="round" />
           {[routes.gera, routes.south, routes.port].map((d, i) => (
             <path
               key={d}
@@ -129,15 +129,15 @@ export function OriginMap({ geraSites, southSites, heading: Heading = 'h3' }: Pr
               width="16"
               height="16"
               rx="3"
-              fill="#0c2621"
+              fill="#16100b"
               stroke="#ffffff"
               strokeWidth="2"
             />
-            <text x={a[0] + 16} y={a[1] + 5} fill="#0c2621" fontSize="16" fontWeight="600">
+            <text x={a[0] + 16} y={a[1] + 5} fill="#16100b" fontSize="16" fontWeight="600">
               {t('addis')}
             </text>
           </g>
-          <circle ref={dot} r="6" fill="#0c2621" stroke="#d9b66e" strokeWidth="3" opacity="0" />
+          <circle ref={dot} r="6" fill="#16100b" stroke="#e5b66e" strokeWidth="3" opacity="0" />
         </svg>
         <figcaption className="mt-3 flex flex-wrap items-center gap-3 text-sm text-black/70">
           <span>{t('port')}</span>

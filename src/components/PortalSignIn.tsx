@@ -46,7 +46,7 @@ export function PortalSignIn() {
       <form
         onSubmit={submit}
         aria-labelledby="signin-h"
-        className="grid gap-5 rounded-2xl border border-black/10 bg-white p-6"
+        className="grid gap-5 card-tex rounded-2xl border border-black/10 bg-white p-6"
       >
         <h2 id="signin-h" className="text-2xl">
           {t('title')}

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 export function PortalSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="min-w-0 rounded-2xl border border-black/10 bg-white p-4 sm:p-6">
+    <section aria-labelledby={id} className="min-w-0 card-tex rounded-2xl border border-black/10 bg-white p-4 sm:p-6">
       <h2 id={id} className="text-2xl">
         {title}
       </h2>

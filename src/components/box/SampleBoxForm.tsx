@@ -19,7 +19,7 @@ export function SampleBoxForm({ dhlNote }: { dhlNote: string }) {
 
   if (done) {
     return (
-      <div role="status" className="rounded-2xl border border-black/10 bg-white p-6">
+      <div role="status" className="card-tex rounded-2xl border border-black/10 bg-white p-6">
         <p className="text-xl">{t('success', { ref: done.ref })}</p>
         <p className="mt-2">{done.mailSent ? t('successMail', { email: done.email }) : t('successNoMail')}</p>
       </div>
@@ -82,7 +82,7 @@ export function SampleBoxForm({ dhlNote }: { dhlNote: string }) {
         <h2 id="box-h" className="text-2xl">
           {t('count', { count: box.length })}
         </h2>
-        <ul className="mt-4 divide-y divide-black/10 rounded-2xl border border-black/10 bg-white">
+        <ul className="mt-4 divide-y divide-black/10 card-tex rounded-2xl border border-black/10 bg-white">
           {box.map((b) => (
             <li key={b.lotId} className="flex items-center justify-between gap-3 px-4 py-3">
               <span>
@@ -109,7 +109,11 @@ export function SampleBoxForm({ dhlNote }: { dhlNote: string }) {
         <p className="mt-3 text-sm text-black/70">{t('note')}</p>
       </section>
 
-      <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-black/10 bg-white p-6" noValidate={false}>
+      <form
+        onSubmit={submit}
+        className="grid gap-4 card-tex rounded-2xl border border-black/10 bg-white p-6"
+        noValidate={false}
+      >
         <label className="grid gap-1">
           <span className="font-medium">{f('name')}</span>
           <input name="name" required minLength={2} maxLength={120} autoComplete="name" className={input} />

@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       ) : (
         <ul className="grid gap-8 md:grid-cols-2">
           {posts.map((p) => (
-            <li key={p.slug} className="rounded-2xl border border-black/10 bg-white p-6">
+            <li key={p.slug} className="card-tex rounded-2xl border border-black/10 bg-white p-6">
               {p.publishedAt ? (
                 <p className="text-sm text-black/65">
                   {t('journalPage.published', { date: fmt.format(new Date(p.publishedAt)) })}

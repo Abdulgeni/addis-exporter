@@ -37,7 +37,10 @@ export function PortalForgot() {
   return (
     <div className="mx-auto grid max-w-xl gap-6">
       {done ? (
-        <section aria-labelledby="forgot-h" className="grid gap-4 rounded-2xl border border-black/10 bg-white p-6">
+        <section
+          aria-labelledby="forgot-h"
+          className="grid gap-4 card-tex rounded-2xl border border-black/10 bg-white p-6"
+        >
           <h2 id="forgot-h" className="text-2xl">
             {t('doneTitle')}
           </h2>
@@ -47,7 +50,7 @@ export function PortalForgot() {
         <form
           onSubmit={submit}
           aria-labelledby="forgot-h"
-          className="grid gap-5 rounded-2xl border border-black/10 bg-white p-6"
+          className="grid gap-5 card-tex rounded-2xl border border-black/10 bg-white p-6"
         >
           <h2 id="forgot-h" className="text-2xl">
             {t('title')}

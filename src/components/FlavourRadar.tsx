@@ -40,7 +40,7 @@ export function FlavourRadar({ values, labels, ariaLabel, size = 280 }: Props) {
           </g>
         )
       })}
-      <polygon points={shape} fill="#d9b66e" fillOpacity={0.45} stroke="#8a6a1f" strokeWidth={2} />
+      <polygon points={shape} fill="#e5b66e" fillOpacity={0.45} stroke="#8a6a1f" strokeWidth={2} />
     </svg>
   )
 }

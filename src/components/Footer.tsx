@@ -6,7 +6,7 @@ import { ThemeToggle } from './ThemeToggle'
 export function Footer() {
   const t = useTranslations()
   return (
-    <footer className="bg-[#071a16] px-4 py-14 text-mist sm:px-[5vw]">
+    <footer className="bg-[#0d0906] px-4 py-14 text-mist sm:px-[5vw]">
       <div className="mx-auto grid max-w-[1240px] gap-10 md:grid-cols-3">
         <div>
           <img src="/brand/logo-white.svg" alt={t('meta.siteName')} width={600} height={401} className="mb-5 w-48" />

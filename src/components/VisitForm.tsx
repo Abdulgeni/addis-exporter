@@ -42,7 +42,7 @@ export function VisitForm() {
 
   if (done) {
     return (
-      <div role="status" className="rounded-2xl border border-black/10 bg-white p-6">
+      <div role="status" className="card-tex rounded-2xl border border-black/10 bg-white p-6">
         <h2 className="text-2xl">{t('success.title')}</h2>
         <p className="mt-2 text-lg">{t('success.text', { ref: done.ref })}</p>
         <p className="mt-2">{done.mailSent ? t('success.mail', { email: done.email }) : t('success.noMail')}</p>
@@ -116,7 +116,7 @@ export function VisitForm() {
     <form
       onSubmit={submit}
       aria-labelledby="visit-form-h"
-      className="grid gap-5 rounded-2xl border border-black/10 bg-white p-6"
+      className="grid gap-5 card-tex rounded-2xl border border-black/10 bg-white p-6"
     >
       <h2 id="visit-form-h" className="text-2xl">
         {f('title')}

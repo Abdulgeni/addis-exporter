@@ -30,8 +30,8 @@ export async function ogCard({ kicker, title, subtitle, tag }: Card) {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        background: '#0c2621',
-        color: '#eef2e8',
+        background: '#16100b',
+        color: '#f7f2eb',
         padding: '64px 72px',
         fontFamily: 'sans-serif',
       }}
@@ -46,8 +46,8 @@ export async function ogCard({ kicker, title, subtitle, tag }: Card) {
           <div
             style={{
               display: 'flex',
-              border: '2px solid #d9b66e',
-              color: '#d9b66e',
+              border: '2px solid #e5b66e',
+              color: '#e5b66e',
               borderRadius: 999,
               padding: '8px 22px',
               fontSize: 26,
@@ -60,7 +60,7 @@ export async function ogCard({ kicker, title, subtitle, tag }: Card) {
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         {kicker ? (
           <div
-            style={{ display: 'flex', fontSize: 30, color: '#d9b66e', letterSpacing: 3, textTransform: 'uppercase' }}
+            style={{ display: 'flex', fontSize: 30, color: '#e5b66e', letterSpacing: 3, textTransform: 'uppercase' }}
           >
             {cut(kicker, 60)}
           </div>

@@ -71,8 +71,18 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
   assistant on every page that answers only from the site's own facts and sends nothing anywhere; a flavour wheel and
   taste matcher at `/tools/taste`; an animated map of the sites; and a numbers strip that uses confirmed facts only.
   No database migration and no new packages. Details and open client items are in `docs/EXPERIENCE.md`.
-- Phase 4, module M12 (this build): palette and backdrops. A Forest and Gold palette taken from the original logo (light and
+- Phase 4, module M12: palette and backdrops. A Forest and Gold palette taken from the original logo (light and
   dark), and a different coffee drawing behind every page, made in code. No migration and no new packages.
+- Phase 4, module M13: a modern jade palette, and animated page headers where soft colour fields and the
+  page drawing drift slowly behind the heading. CSS only, and still under reduced motion. No migration, no new packages.
+- Phase 4, module M14: page backgrounds. Six coffee styles - moody photography, seamless repeats, monoline
+  doodles, watercolour stains, abstract shapes and botanical engraving - one composition per page. No new packages.
+- Phase 4, module M15: photographic page headers and a palette taken from them. Fifteen coffee
+  photographs from Unsplash fill the page headers, each dimmed to suit its own brightness, and the palette is sampled
+  from the photographs themselves. Credits in `docs/PHOTO-CREDITS.md`. No new packages.
+- Phase 4, module M16 (this build): surfaces. The page is warm paper and cards are woven jute, from two seamless tiles
+  generated for this site; each lot card carries a mark for its process; and the home hero plays a looping film built
+  from the page photographs. No new packages.
 
 ## Requirements
 

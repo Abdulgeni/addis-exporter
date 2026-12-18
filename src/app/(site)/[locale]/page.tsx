@@ -42,6 +42,22 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             className="kb absolute inset-0 -z-10 h-full w-full object-cover"
           />
         </picture>
+        {/* The looping film sits over the still. It never loads under reduced motion or on a metered connection,
+            and the still underneath is what the browser paints first, so the largest paint is unaffected. */}
+        {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: it has no controls, so nothing in it can take focus */}
+        <video
+          aria-hidden="true"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="none"
+          poster="/media/hero-loop-poster.webp"
+          className="hero-film absolute inset-0 -z-10 h-full w-full object-cover"
+        >
+          <source src="/media/hero-loop.webm" type="video/webm" />
+          <source src="/media/hero-loop.mp4" type="video/mp4" />
+        </video>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-canopy via-canopy/70 via-55% to-transparent" />
         <div className="mx-auto w-full max-w-[1240px] px-4 pb-16 sm:px-[5vw]">
           <h1 className="max-w-[16ch] text-[clamp(44px,7vw,96px)] leading-[0.98]">{t('pages.home.title')}</h1>
@@ -85,7 +101,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <Section id="what" title={t('home.whatWeDo')}>
         <div className="grid gap-8 md:grid-cols-2">
           {cards.map((c) => (
-            <article key={c.k} className="lift overflow-hidden rounded-2xl border border-black/10 bg-white">
+            <article key={c.k} className="lift overflow-hidden card-tex rounded-2xl border border-black/10 bg-white">
               <Photo photo={c.photo} sizes="(min-width: 768px) 600px, 100vw" />
               <div className="p-6">
                 <h3 className="text-3xl">{t(`servicesHub.${c.k}.title`)}</h3>

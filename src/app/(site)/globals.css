@@ -1,22 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  /* Forest and Gold. The token names are kept from the earlier palettes so every component keeps working:
-     canopy = deep forest (header, hero, footer), bean = warm ivory page, gold = antique gold, mist = pale text on forest.
-     Cherry is only for buttons and small alerts. */
-  --color-canopy: #0c2621;
-  --color-canopy-2: #123a32;
-  --color-bean: #f6f3e9;
-  --color-bean-2: #ebe8d8;
-  --color-ink: #0e1c18;
-  --color-muted: #44544d;
+  /* Amber and ink (M15). Taken from the page photographs themselves: their colour sits at hue 25, a warm amber, so
+     the palette uses that hue at the extremes - a near-black for dark surfaces and an almost-white page - with
+     saturated amber kept for hairlines, links and small marks. That is what separates it from a flat brown: the
+     large areas are nearly black and nearly white, and the amber only ever appears in small quantities.
+     The token names are unchanged, so no component changes when the palette does. */
+  --color-canopy: #16100b;
+  --color-canopy-2: #2d2118;
+  --color-bean: #f9f6f2;
+  --color-bean-2: #efe9e2;
+  --color-ink: #1c150f;
+  --color-muted: #655950;
   --color-cherry: #a8102a;
-  --color-leaf: #276e50;
-  --color-gold: #7d5f18;
-  --color-gold-d: #d9b66e;
-  --color-mist: #eef2e8;
-  --color-brand: #1d3b19;
-  --color-roast: #0c2621;
+  --color-leaf: #734026;
+  --color-jade: #7d3e23;
+  --color-jade-d: #eab27b;
+  --color-gold: #7d4a0f;
+  --color-gold-d: #e5b66e;
+  --color-mist: #f7f2eb;
+  --color-brand: #51331f;
+  --color-roast: #16100b;
   --font-serif: "Fraunces Variable", "Noto Serif Ethiopic Variable", Georgia, serif;
   /* Installed Ethiopic fonts come before the web font: most phones and PCs have one, so they skip a 200 KB download. */
   --font-sans:
@@ -27,32 +31,34 @@
    bg-white card and border-black/10 line follows the theme without touching each component. */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-bean: #0a1a16;
-  --color-bean-2: #10261f;
-  --color-ink: #ece8d8;
-  --color-muted: #b9c4bb;
-  --color-white: #14302a;
-  --color-black: #ece8d8;
-  --color-canopy: #061411;
-  --color-canopy-2: #0c2822;
+  --color-bean: #120d09;
+  --color-bean-2: #1d1510;
+  --color-ink: #f3ece2;
+  --color-muted: #c3b6a9;
+  --color-white: #241a13;
+  --color-black: #f3ece2;
+  --color-canopy: #0d0906;
+  --color-canopy-2: #1a120c;
   --color-cherry: #ee7088;
-  --color-gold: #d9b66e;
-  --color-roast: #ece8d8;
+  --color-jade: #eab27b;
+  --color-gold: #e5b66e;
+  --color-roast: #e9efeb;
 }
 /* Parts with hard-coded drawing colours (charts, the bag designer) stay on a paper surface in dark mode. */
 .keep-light {
   color-scheme: light;
   --color-white: #ffffff;
   --color-black: #000000;
-  --color-ink: #0e1c18;
-  --color-muted: #44544d;
-  --color-bean: #f6f3e9;
-  --color-bean-2: #ebe8d8;
+  --color-ink: #1c150f;
+  --color-muted: #655950;
+  --color-bean: #f9f6f2;
+  --color-bean-2: #efe9e2;
   --color-cherry: #a8102a;
-  --color-gold: #7d5f18;
-  --color-roast: #0c2621;
+  --color-jade: #7d3e23;
+  --color-gold: #7d4a0f;
+  --color-roast: #16100b;
   background-color: #fff;
-  color: #0e1c18;
+  color: #1c150f;
 }
 
 @layer base {
@@ -146,7 +152,7 @@ html[data-theme="dark"] {
 }
 .lift:hover {
   transform: translateY(-4px);
-  box-shadow: 0 18px 40px rgb(12 38 33 / 0.18);
+  box-shadow: 0 18px 40px rgb(22 16 11 / 0.18);
 }
 .route-dash {
   stroke-dasharray: 6 8;
@@ -245,9 +251,9 @@ html[data-theme="dark"] {
     inset: 0;
     background: linear-gradient(
       to top,
-      rgb(12 38 33 / 0.94),
-      rgb(12 38 33 / 0.78) 40%,
-      rgb(12 38 33 / 0.25) 65%,
+      rgb(22 16 11 / 0.94),
+      rgb(22 16 11 / 0.78) 40%,
+      rgb(22 16 11 / 0.25) 65%,
       transparent
     );
     pointer-events: none;
@@ -268,7 +274,7 @@ html[data-theme="dark"] {
     width: min(46vw, 560px);
     margin: 0;
     transform: translate(-50%, -62%);
-    border: 1px solid rgb(217 182 110 / 0.5);
+    border: 1px solid rgb(229 182 110 / 0.5);
     box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
   }
   .film.is-film .film-dots {
@@ -315,5 +321,185 @@ html[data-theme="dark"] {
     inset: 0;
     height: 100%;
     aspect-ratio: auto;
+  }
+}
+
+/* ---- Aurora -------------------------------------------------------------------------------------
+   Three soft colour fields drift behind a dark page header. Only transform and opacity are animated,
+   so the browser keeps it on the compositor; reduced motion stops them where they stand. */
+.aurora {
+  position: absolute;
+  inset: -30% -10%;
+  overflow: hidden;
+  filter: blur(74px) saturate(118%);
+  opacity: 0.46;
+}
+.aurora i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+.aurora i:nth-child(1) {
+  top: 2%;
+  left: -6%;
+  width: 46%;
+  height: 70%;
+  background: radial-gradient(circle at 50% 50%, var(--color-jade-d), transparent 68%);
+  animation: aur-a 54s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(2) {
+  top: 18%;
+  left: 36%;
+  width: 52%;
+  height: 86%;
+  background: radial-gradient(circle at 50% 50%, #6b3a1c, transparent 70%);
+  animation: aur-b 68s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(3) {
+  top: -8%;
+  left: 62%;
+  width: 40%;
+  height: 64%;
+  background: radial-gradient(circle at 50% 50%, var(--color-gold-d), transparent 72%);
+  opacity: 0.62;
+  animation: aur-c 46s ease-in-out infinite alternate;
+}
+@keyframes aur-a {
+  to {
+    transform: translate3d(14%, 10%, 0) scale(1.25);
+  }
+}
+@keyframes aur-b {
+  to {
+    transform: translate3d(-16%, -8%, 0) scale(1.18);
+  }
+}
+@keyframes aur-c {
+  to {
+    transform: translate3d(-10%, 14%, 0) scale(1.3);
+  }
+}
+
+/* A fine film grain over the header, so the large colour fields never look like flat banding. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+}
+
+/* The page drawing drifts very slowly, so the header is alive without anything catching the eye. */
+.drift {
+  animation: drift 90s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes drift {
+  to {
+    transform: translate3d(-3%, 2%, 0) scale(1.08);
+  }
+}
+
+/* A hairline that brightens as it crosses, used under a page header. */
+.hairline {
+  background: linear-gradient(90deg, transparent, var(--color-jade-d), var(--color-gold-d), transparent);
+  opacity: 0.7;
+}
+
+/* A photograph behind a page header: flattened to near-monochrome and darkened, then tinted jade by the layer
+   above it, so a real photograph reads as a moody surface rather than a picture competing with the heading. */
+.photo-hero {
+  transform-origin: 54% 50%;
+}
+
+/* How far each photograph is dimmed. The number is chosen from the photograph's own average brightness, so a
+   dark pour and a pale burlap sack both end up at the same weight behind the heading. */
+.ph-45 {
+  filter: contrast(1.06) brightness(0.45) saturate(0.88);
+}
+.ph-55 {
+  filter: contrast(1.06) brightness(0.55) saturate(0.88);
+}
+.ph-65 {
+  filter: contrast(1.06) brightness(0.65) saturate(0.88);
+}
+.ph-80 {
+  filter: contrast(1.06) brightness(0.8) saturate(0.88);
+}
+.ph-100 {
+  filter: contrast(1.06) brightness(1);
+}
+.ph-130 {
+  filter: contrast(1.04) brightness(1.3);
+}
+.ph-145 {
+  filter: contrast(1.04) brightness(1.45);
+}
+
+/* Parchment: a fine speckle over a page body, for the pages that are mostly reading. */
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23p)' opacity='0.22'/%3E%3C/svg%3E");
+}
+
+/* ---- Surfaces -----------------------------------------------------------------------------------
+   The page is a sheet of warm paper rather than flat white, and cards are woven jute over it. Both are
+   seamless tiles generated for this site (512px, under 4 KB each), laid over the colour with a blend mode so
+   the palette still decides the hue. The sheet drifts very slowly, which gives the page movement without
+   anything for the eye to catch. */
+.page-tex {
+  position: fixed;
+  inset: -8%;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("/media/tex-paper.webp");
+  background-size: 300px;
+  mix-blend-mode: multiply;
+  will-change: transform;
+  animation: tex-drift 150s ease-in-out infinite alternate;
+}
+html[data-theme="dark"] .page-tex {
+  mix-blend-mode: screen;
+  opacity: 0.1;
+}
+@keyframes tex-drift {
+  to {
+    transform: translate3d(2.5%, 1.6%, 0);
+  }
+}
+
+/* A card: jute over the card colour, with the weave kept faint so text never fights it. */
+.card-tex {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.card-tex::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("/media/tex-burlap.webp");
+  background-size: 360px;
+  mix-blend-mode: multiply;
+}
+html[data-theme="dark"] .card-tex::before {
+  mix-blend-mode: screen;
+  opacity: 0.08;
+}
+
+/* The looping film on the home page. It is decorative, so reduced motion removes it and the still remains. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-film {
+    display: none;
   }
 }

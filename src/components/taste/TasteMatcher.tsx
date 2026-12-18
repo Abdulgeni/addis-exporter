@@ -24,8 +24,8 @@ function arc(i: number, n: number) {
 }
 
 // Segment fills run from light gold to deep forest so the wheel reads as one family; picked segments turn cherry.
-const FILL = ['#e6d29c', '#d3bd7e', '#a9bf8a', '#6f9f7a', '#3f7a64', '#1f5547']
-const TEXT = ['#0c2621', '#0c2621', '#0c2621', '#0c2621', '#ffffff', '#ffffff']
+const FILL = ['#e8d7a4', '#cfc488', '#9cc39a', '#53ad87', '#17825f', '#0b4a39']
+const TEXT = ['#1c150f', '#1c150f', '#1c150f', '#1c150f', '#ffffff', '#ffffff']
 
 export function TasteMatcher({ lots }: { lots: TasteLot[] }) {
   const t = useTranslations('taste')
@@ -60,7 +60,7 @@ export function TasteMatcher({ lots }: { lots: TasteLot[] }) {
                 <path
                   d={arc(i, n)}
                   fill={on ? '#b3122e' : FILL[i]}
-                  stroke="#f6f3e9"
+                  stroke="#f9f6f2"
                   strokeWidth="2"
                   className="transition-colors duration-300"
                 />
@@ -78,14 +78,14 @@ export function TasteMatcher({ lots }: { lots: TasteLot[] }) {
               </g>
             )
           })}
-          <circle cx={C} cy={C} r={R_IN - 6} fill="#0c2621" />
+          <circle cx={C} cy={C} r={R_IN - 6} fill="#16100b" />
           <text
             x={C}
             y={C}
             textAnchor="middle"
             dominantBaseline="middle"
             fontSize="16"
-            fill="#eef2e8"
+            fill="#f7f2eb"
             fontFamily="serif"
           >
             {t('centre')}
@@ -143,7 +143,11 @@ export function TasteMatcher({ lots }: { lots: TasteLot[] }) {
             <>
               <ol className="mt-4 grid gap-4">
                 {fits.map(({ lot, fit }) => (
-                  <li key={lot.lotId} className="rounded-2xl border border-black/10 bg-white p-5" data-fit={lot.lotId}>
+                  <li
+                    key={lot.lotId}
+                    className="card-tex rounded-2xl border border-black/10 bg-white p-5"
+                    data-fit={lot.lotId}
+                  >
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="rounded-full bg-cherry px-3 py-1 font-medium text-white">
                         {t('match', { pct: fit })}

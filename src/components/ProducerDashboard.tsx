@@ -8,7 +8,8 @@ export async function ProducerDashboard({ data }: { data: ProducerOverview }) {
   const st = (key: string) => (t.has(`status.${key}`) ? t(`status.${key}`) : key)
   const yn = (v: boolean) => (v ? t('yes') : t('no'))
 
-  if (!data.producer) return <p className="rounded-2xl border border-black/10 bg-white p-6">{t('producer.none')}</p>
+  if (!data.producer)
+    return <p className="card-tex rounded-2xl border border-black/10 bg-white p-6">{t('producer.none')}</p>
   const p = data.producer
   return (
     <div className="grid gap-8">

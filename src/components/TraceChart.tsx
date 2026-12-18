@@ -4,7 +4,7 @@ import { forwardRef, type MutableRefObject, useEffect, useImperativeHandle, useR
 import type { Breach, Voyage } from '@/lib/trace-sim'
 
 export const COLORS = {
-  ink: '#0c2621',
+  ink: '#1c150f',
   mute: '#52615c',
   grid: '#d8dedb',
   ok: '#1f7a4d',

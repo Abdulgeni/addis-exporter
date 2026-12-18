@@ -44,7 +44,7 @@ export function QuoteForm({
 
   if (done) {
     return (
-      <div role="status" className="rounded-2xl border border-black/10 bg-white p-6">
+      <div role="status" className="card-tex rounded-2xl border border-black/10 bg-white p-6">
         <h2 className="text-2xl">{t('success.title')}</h2>
         <p className="mt-2 text-lg">{t('success.text', { ref: done.ref })}</p>
         <p className="mt-2">{done.mailSent ? t('success.mail', { email: done.email }) : t('success.noMail')}</p>
@@ -103,7 +103,7 @@ export function QuoteForm({
     <form
       onSubmit={submit}
       aria-labelledby={headingId}
-      className="grid gap-4 rounded-2xl border border-black/10 bg-white p-6"
+      className="grid gap-4 card-tex rounded-2xl border border-black/10 bg-white p-6"
     >
       {types.length > 1 ? (
         <label className="grid gap-1">

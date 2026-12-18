@@ -25,7 +25,7 @@ const MAP_W = 560
 const MAP_H = 440
 const PLAY_SECONDS = 24
 
-const panel = 'rounded-2xl border border-black/10 bg-white p-4 sm:p-5'
+const panel = 'card-tex rounded-2xl border border-black/10 bg-white p-4 sm:p-5'
 const field = 'min-h-11 rounded-lg border border-black/30 bg-white px-3 py-2'
 const button = 'min-h-11 rounded-full border border-black/40 bg-white px-5 py-2 font-medium'
 
@@ -352,7 +352,7 @@ export function TraceDemo() {
               step={0.5}
               value={limT}
               onChange={(e) => setLimT(Number(e.target.value))}
-              className="h-11 w-36 accent-[#0c2621]"
+              className="h-11 w-36 accent-[#1c150f]"
             />
             <output className="min-w-[4.5em] tabular-nums">{limT.toFixed(1)} °C</output>
           </label>
@@ -365,7 +365,7 @@ export function TraceDemo() {
               step={1}
               value={limH}
               onChange={(e) => setLimH(Number(e.target.value))}
-              className="h-11 w-36 accent-[#0c2621]"
+              className="h-11 w-36 accent-[#1c150f]"
             />
             <output className="min-w-[3.5em] tabular-nums">{limH} %</output>
           </label>

@@ -27,7 +27,7 @@ export default async function Page({ params, searchParams }: Props) {
     <PageShell pageKey="coffee" params={params}>
       <form
         method="get"
-        className="grid gap-5 rounded-2xl border border-black/10 bg-white p-5 md:grid-cols-4"
+        className="grid gap-5 card-tex rounded-2xl border border-black/10 bg-white p-5 md:grid-cols-4"
         aria-label={t('filters')}
       >
         <fieldset className="md:col-span-2">

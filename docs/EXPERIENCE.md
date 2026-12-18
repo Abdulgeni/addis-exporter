@@ -1,47 +1,94 @@
-# M11 and M12: experience, palette and backdrops
+# M11 to M15: experience, palette and page backgrounds
 
 What changed in the look and feel, and what each new part does and does not do. Nothing here needs a database change or a new package.
 
-## Palette: Forest and Gold (M12)
+## Palette: Amber and ink (M15)
 
-The first M11 build used an espresso palette. It was replaced in M12 by Forest and Gold, taken from the original logo and
-site. The colours are design tokens in `src/app/(site)/globals.css` (`@theme`). The token names were kept across all three
-palettes so every component keeps working; only the values changed.
+Earlier builds tried an espresso palette (M11), a forest one (M12) and a jade one (M13). M15 stopped guessing and took
+the palette from the page photographs: sampling all fifteen puts their colour at hue 25, a warm amber.
 
-| Token                | Role                                                       | Light value          |
-| -------------------- | ---------------------------------------------------------- | -------------------- |
-| `canopy`, `canopy-2` | Deep forest: header, hero, dark sections, footer           | `#0c2621`, `#123a32` |
-| `bean`, `bean-2`     | Warm ivory page colour and a deeper ivory for cards, chips | `#f6f3e9`, `#ebe8d8` |
-| `ink`, `muted`       | Text                                                       | `#0e1c18`, `#44544d` |
-| `cherry`             | Coffee-cherry red: buttons and small alerts only           | `#a8102a`            |
-| `gold`, `gold-d`     | Antique gold (on ivory) and light gold (on forest)         | `#7d5f18`, `#d9b66e` |
-| `mist`               | Pale text on forest                                        | `#eef2e8`            |
-| `roast`              | Text and outlines that must follow the theme               | `#0c2621`            |
+The palette uses that hue at the extremes. Large areas are nearly black or nearly white; the amber itself only ever
+appears in small quantities, as hairlines, links, focus rings and small marks. That is what separates it from the flat
+brown of M11, where mid-brown covered everything.
 
-## Page backdrops (M12)
+| Token                | Role                                                     | Light value          |
+| -------------------- | -------------------------------------------------------- | -------------------- |
+| `canopy`, `canopy-2` | Near-black warm: header, page headers, footer            | `#16100b`, `#2d2118` |
+| `bean`, `bean-2`     | Almost-white page, and a deeper tone for cards           | `#f9f6f2`, `#efe9e2` |
+| `ink`, `muted`       | Text                                                     | `#1c150f`, `#655950` |
+| `gold`, `gold-d`     | Amber for hairlines and links, and the tone used on dark | `#7d4a0f`, `#e5b66e` |
+| `jade`, `jade-d`     | The second accent, a burnt sienna and a warm sand        | `#7d3e23`, `#eab27b` |
+| `cherry`             | Buttons and small alerts only                            | `#a8102a`            |
+| `mist`               | Pale text on the near-black                              | `#f7f2eb`            |
+| `roast`              | Text and outlines that must follow the theme             | `#16100b`            |
 
-Every page except the home page has its own coffee drawing, so no two pages look alike. The drawings are made in code
-(`src/components/Backdrop.tsx`), so there are no image files to download. The page-to-drawing map is
-`src/lib/backdrops.ts` (`PAGE_BACKDROP`); a test fails if a page has none or two pages share one.
+Every pair was checked before it was used: body text sits at 16.8:1, muted text at 6.3:1, amber links at 6.8:1, and
+pale text on the near-black at 16.9:1. Dark mode re-points the same tokens; no component mentions a colour directly.
 
-| Page                | Drawing                     | Page              | Drawing                        |
-| ------------------- | --------------------------- | ----------------- | ------------------------------ |
-| About               | Coffee branch with cherries | Trace IQ          | Signal arcs and a reading line |
-| Services            | Rising steam                | Jute bag designer | Woven jute                     |
-| Local services      | Grinder burrs               | Taste matcher     | Cupping rings                  |
-| International       | Globe and trade routes      | Visits            | Compass and a route            |
-| Offer list (coffee) | Scattered beans             | Journal           | Coffee-ring stains             |
-| Sites               | Altitude contour lines      | Contact           | Ripples from a corner          |
-| Addis Direct        | Seedlings in rows           | Sample box        | Rows of coffee pouches         |
-| Coffee Project      | Terraced hillside           | Portal            | Honeycomb                      |
-| Privacy             | Fine diagonal weave         | Terms             | Dot grid                       |
+## Surfaces and the home film (M16)
 
-Where the site has a fitting photograph, it is laid under the drawing at low strength (`PAGE_PHOTO`, each file under
-120 KB, lazy-loaded, low priority). The drawings are still, hidden from screen readers, and drawn fainter when they
-repeat densely, so the heading and lead text keep their contrast. The home page keeps its photo hero.
+The page is no longer flat white. A seamless parchment tile (`tex-paper.webp`, 512px, about 1 KB) is laid over the
+page colour with a multiply blend, so the palette still decides the hue and the page reads as warm paper. It drifts
+over 150 seconds, which gives the whole page movement without anything for the eye to catch. Dark mode switches the
+blend to screen at a tenth of the strength.
 
-Every text and background pair was checked by axe on every page, in light and in dark (`tests/e2e/a11y.spec.ts`,
-`tests/e2e/experience.spec.ts`). Text over photographs was measured by sampling pixels.
+Cards carry a second tile, a woven jute (`tex-burlap.webp`), through `.card-tex`. Both tiles were generated for this
+site rather than photographed, which is why they tile with no seam and cost almost nothing to download.
+
+On the offer list, each lot card also carries a mark for its process (`src/components/ProcessMotif.tsx`): water for
+washed, cherries drying under the sun for natural, a comb and a drop for honey, a flask for experimental. It is
+decorative - the process is in the card's text as well - and it is drawn at 13% so it never competes with the figures.
+
+The home page hero plays a looping film built from five of the page photographs, with a slow push on each and a
+cross-fade between them (16 seconds, 1024x576, about 745 KB). It is muted, has no sound track at all, and carries
+`preload="none"`, so the still photograph underneath is what the browser paints first and the largest paint is
+unaffected. Reduced motion removes the film and leaves the still.
+
+## Animated page headers (M13)
+
+Each page header carries three large, soft colour fields that drift slowly behind the drawing (`.aurora` in
+`globals.css`), a film grain so the colour never bands (`.grain`), and a hairline along the bottom edge that runs from
+jade to gold. The page drawing itself drifts over 90 seconds (`.drift`).
+
+Only `transform` and `opacity` are animated, so the browser keeps the whole header on the compositor: there is no
+JavaScript, no timer and no repaint of page content. Reduced motion stops every one of them where it stands, which the
+global `prefers-reduced-motion` rule already handles, and an end-to-end test checks it.
+
+## Page backgrounds (M14, photographic since M15)
+
+Each page carries a composition of its own, and no two pages share one.
+
+A **photograph fills the page header** on fifteen of the pages: roasted beans, a roaster drum, a burlap sack, cherries
+on the branch, an espresso pour, latte art. They come from Unsplash under its licence, which allows commercial use;
+`docs/PHOTO-CREDITS.md` lists every photographer and which page uses their picture. Each file is resized and
+re-encoded as WebP under 100 KB, lazy-loaded and given a low fetch priority, so none is on the critical path.
+
+Three things sit over the photograph: a jade tint for brand cohesion, a scrim that darkens the side the heading sits
+on while leaving the far side of the picture open, and the film grain. The drifting colour fields stay, at a quarter of
+their strength. The photograph drifts with them, which gives a slow Ken Burns push.
+
+How far each photograph is dimmed is set per page (`bright` in the spec, `.ph-*` in `globals.css`), chosen from the
+photograph's own average brightness, so a dark pour and a pale burlap sack end up at the same weight behind the
+heading. That is what keeps text contrast even across pages that look nothing alike.
+
+The **drawings** are made in code (`src/components/Backdrop.tsx`), so there is nothing to download. They now carry the
+pages with no photograph (portal, privacy, terms) and sit faintly behind every page body. The map is
+`src/lib/backdrops.ts` (`PAGE_BACKDROP`); tests fail if a page has none, if two pages share a drawing, or if a drawing
+is listed but unused.
+
+| Page           | Drawing                  | Page              | Drawing                      |
+| -------------- | ------------------------ | ----------------- | ---------------------------- |
+| About          | Cherry branch, engraved  | Jute bag designer | Woven jute threads           |
+| Services       | Rising steam             | Taste matcher     | Cupping wheel rings          |
+| Local services | Brewing gear, repeating  | Visits            | Compass rose and a route     |
+| International  | Globe and trade routes   | Journal           | Cup-ring stains and splatter |
+| Offer list     | Scattered beans          | Contact           | Monoline cups and swirls     |
+| Sites          | Altitude contour lines   | Sample box        | Rows of sample pouches       |
+| Addis Direct   | Seedlings in rows        | Portal            | Abstract arcs and bands      |
+| Coffee Project | Engraved farm sketch     | Privacy, Terms    | Diagonal weave, dot grid     |
+| Trace IQ       | Signal arcs and readings |                   |                              |
+
+A parchment speckle (`.paper`) covers the body of the pages that are mostly reading.
 
 ## Dark mode
 

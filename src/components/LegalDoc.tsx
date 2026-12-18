@@ -15,7 +15,7 @@ export async function LegalDoc({ doc }: { doc: 'privacy' | 'terms' }) {
       </div>
       <p className="text-lg">{intro}</p>
       <p className="mt-2 text-sm text-black/65">{t('updated')}</p>
-      <nav aria-labelledby="legal-toc" className="mt-8 rounded-2xl border border-black/10 bg-white p-5">
+      <nav aria-labelledby="legal-toc" className="mt-8 card-tex rounded-2xl border border-black/10 bg-white p-5">
         <h2 id="legal-toc" className="text-lg">
           {t('contents')}
         </h2>

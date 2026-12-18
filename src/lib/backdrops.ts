@@ -1,62 +1,63 @@
 import type { PageKey } from './pages'
 
+/** The drawing styles. Each page uses one, and no two pages share. */
 export const BACKDROPS = [
-  'branch',
-  'steam',
-  'grind',
-  'globe',
-  'beans',
-  'contours',
-  'sprouts',
-  'terraces',
-  'signal',
-  'weave',
-  'rings',
-  'compass',
-  'cuprings',
-  'ripples',
-  'pouches',
-  'hex',
-  'diag',
-  'dotgrid',
+  'cherries', // botanical engraving: a cherry branch with hatched leaves
+  'steam', // rising steam
+  'gear', // seamless repeat of brewing gear
+  'globe', // globe and trade routes
+  'beans', // scattered beans
+  'contours', // altitude contour lines
+  'sprouts', // seedlings in rows
+  'engrave', // engraving-style farm sketch
+  'signal', // signal arcs and a reading line
+  'burlap', // woven jute threads
+  'rings', // cupping wheel rings
+  'compass', // compass rose and a route
+  'stains', // watercolour coffee rings and splatter
+  'cups', // monoline cups, moka pots and swirls
+  'pouches', // rows of sample pouches
+  'waves', // abstract arcs and bands
+  'diag', // fine diagonal weave
+  'dotgrid', // dot grid
 ] as const
 export type Backdrop = (typeof BACKDROPS)[number]
 
-/** One drawing per page, each about the page's own subject, so no two pages share a background. */
-export const PAGE_BACKDROP: Partial<Record<PageKey, Backdrop>> = {
-  about: 'branch',
-  services: 'steam',
-  servicesLocal: 'grind',
-  servicesInternational: 'globe',
-  coffee: 'beans',
-  sites: 'contours',
-  addisDirect: 'sprouts',
-  addisCoffeeProject: 'terraces',
-  traceIq: 'signal',
-  juteBag: 'weave',
-  taste: 'rings',
-  visits: 'compass',
-  journal: 'cuprings',
-  contact: 'ripples',
-  sampleBox: 'pouches',
-  portal: 'hex',
-  privacy: 'diag',
-  terms: 'dotgrid',
+/** The paper texture laid over a page body, where one suits the page. */
+export type Texture = 'paper' | 'linen'
+
+export interface BackdropSpec {
+  /** The drawing. */
+  art: Backdrop
+  /** The photograph behind the page header. */
+  photo?: string
+  /** A texture over the page body. */
+  texture?: Texture
+  /** How far the photograph is dimmed, as a percentage, chosen from how bright the photograph itself is. */
+  bright?: 45 | 55 | 65 | 80 | 100
 }
 
-/** A real photograph laid under the drawing, where the site has one that fits the page. Kept small (under 120 KB each). */
-export const PAGE_PHOTO: Partial<Record<PageKey, string>> = {
-  about: 'a-about-900p',
-  services: 'c-sourcing',
-  servicesLocal: 'c-mill',
-  servicesInternational: 'c-intlqc',
-  coffee: 'h1-basket-900p',
-  sites: 's-tula',
-  addisDirect: 'h3-sorting-900p',
-  addisCoffeeProject: 'h6-cupping-900p',
-  traceIq: 'traceiq-poster',
-  taste: 'h2-rainbow-900p',
-  visits: 'c-visits',
-  journal: 'j-blog',
-  sampleBox: 'h4-sampler-900p',
+/** One composition per page, so no two pages look alike. */
+export const PAGE_BACKDROP: Partial<Record<PageKey, BackdropSpec>> = {
+  about: { art: 'cherries', photo: 'u-about', bright: 100 },
+  services: { art: 'steam', photo: 'u-services', bright: 65 },
+  servicesLocal: { art: 'gear', photo: 'u-local', bright: 100 },
+  servicesInternational: { art: 'globe', photo: 'u-intl', bright: 45 },
+  coffee: { art: 'beans', photo: 'u-coffee', bright: 80 },
+  sites: { art: 'contours', photo: 'u-sites', bright: 80 },
+  addisDirect: { art: 'sprouts', photo: 'u-direct', bright: 45 },
+  addisCoffeeProject: { art: 'engrave', photo: 'u-project', bright: 55 },
+  traceIq: { art: 'signal', photo: 'u-trace', bright: 45 },
+  juteBag: { art: 'burlap', photo: 'u-jute', bright: 55, texture: 'linen' },
+  taste: { art: 'rings', photo: 'u-taste', bright: 100 },
+  visits: { art: 'compass', photo: 'u-visits', bright: 80, texture: 'paper' },
+  journal: { art: 'stains', photo: 'u-journal', bright: 80, texture: 'paper' },
+  contact: { art: 'cups', photo: 'u-contact', bright: 80 },
+  sampleBox: { art: 'pouches', photo: 'u-sample', bright: 45 },
+  portal: { art: 'waves' },
+  privacy: { art: 'diag', texture: 'paper' },
+  terms: { art: 'dotgrid', texture: 'paper' },
 }
+
+/** Repeating drawings cover the whole header, so they are drawn fainter than a single scene. */
+export const DENSE: ReadonlySet<Backdrop> = new Set<Backdrop>(['burlap', 'diag', 'dotgrid', 'beans', 'gear'])

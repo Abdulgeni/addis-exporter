@@ -150,7 +150,7 @@ export function BagDesigner() {
             width={BAG_W}
             height={BAG_H}
             alt={t('preview.alt', { brand: design.brandLine || '-' })}
-            className="h-auto w-full rounded-2xl border border-black/10 bg-white"
+            className="h-auto w-full card-tex rounded-2xl border border-black/10 bg-white"
           />
           <button
             type="button"
@@ -163,7 +163,7 @@ export function BagDesigner() {
         </div>
 
         <div className="grid content-start gap-8">
-          <fieldset className="grid gap-4 rounded-2xl border border-black/10 bg-white p-5">
+          <fieldset className="grid gap-4 card-tex rounded-2xl border border-black/10 bg-white p-5">
             <legend className="px-1 text-xl">{t('logo.title')}</legend>
             <label className={label}>
               <span className="font-medium">{t('logo.file')}</span>
@@ -203,7 +203,7 @@ export function BagDesigner() {
                       max={100}
                       value={design[k]}
                       onChange={(e) => set(k, Number(e.target.value))}
-                      className="h-11 w-full accent-[#0c2621]"
+                      className="h-11 w-full accent-[#1c150f]"
                     />
                   </label>
                 ))}
@@ -211,7 +211,7 @@ export function BagDesigner() {
             ) : null}
           </fieldset>
 
-          <fieldset className="grid gap-4 rounded-2xl border border-black/10 bg-white p-5">
+          <fieldset className="grid gap-4 card-tex rounded-2xl border border-black/10 bg-white p-5">
             <legend className="px-1 text-xl">{t('text.title')}</legend>
             <label className={label}>
               <span className="font-medium">{t('text.brand')}</span>
@@ -233,7 +233,7 @@ export function BagDesigner() {
             </label>
           </fieldset>
 
-          <fieldset className="grid gap-4 rounded-2xl border border-black/10 bg-white p-5">
+          <fieldset className="grid gap-4 card-tex rounded-2xl border border-black/10 bg-white p-5">
             <legend className="px-1 text-xl">{t('ico.title')}</legend>
             <p className="text-sm text-black/70">{t('ico.help')}</p>
             <div className="grid gap-4 sm:grid-cols-3">
@@ -258,7 +258,7 @@ export function BagDesigner() {
             </div>
           </fieldset>
 
-          <fieldset className="grid gap-5 rounded-2xl border border-black/10 bg-white p-5">
+          <fieldset className="grid gap-5 card-tex rounded-2xl border border-black/10 bg-white p-5">
             <legend className="px-1 text-xl">{t('ink.title')}</legend>
             {inkGroup('textInk', t('ink.text'))}
             {inkGroup('bandInk', t('ink.band'))}
@@ -266,7 +266,7 @@ export function BagDesigner() {
             <p className="text-sm text-black/70">{t('inksNote')}</p>
           </fieldset>
 
-          <fieldset className="grid gap-3 rounded-2xl border border-black/10 bg-white p-5">
+          <fieldset className="grid gap-3 card-tex rounded-2xl border border-black/10 bg-white p-5">
             <legend className="px-1 text-xl">{t('liner.title')}</legend>
             {(['none', 'ecotact'] as const).map((l) => (
               <label key={l} className="flex min-h-11 items-center gap-3">

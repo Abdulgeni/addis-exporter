@@ -15,7 +15,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         <h2 id="details" className="text-3xl">
           {t('details')}
         </h2>
-        <dl className="mt-6 divide-y divide-black/10 rounded-2xl border border-black/10 bg-white">
+        <dl className="mt-6 divide-y divide-black/10 card-tex rounded-2xl border border-black/10 bg-white">
           <div className="px-5 py-4">
             <dt className="text-sm text-muted">{t('address')}</dt>
             <dd className="mt-1 text-lg">{CONTACT.address}</dd>

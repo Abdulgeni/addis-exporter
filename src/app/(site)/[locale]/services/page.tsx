@@ -17,7 +17,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     <PageShell pageKey="services" params={params}>
       <div className="grid gap-8 md:grid-cols-2">
         {cards.map((c, i) => (
-          <article key={c.k} className="overflow-hidden rounded-2xl border border-black/10 bg-white">
+          <article key={c.k} className="overflow-hidden card-tex rounded-2xl border border-black/10 bg-white">
             <Photo photo={c.photo} sizes="(min-width: 768px) 600px, 100vw" priority={i === 0} />
             <div className="p-6">
               <h2 className="text-3xl">{t(`${c.k}.title`)}</h2>

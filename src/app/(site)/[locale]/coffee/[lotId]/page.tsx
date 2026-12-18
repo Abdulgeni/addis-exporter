@@ -73,7 +73,7 @@ export default async function Passport({ params }: Props) {
           <h2 id="overview" className="text-2xl">
             {t('overview')}
           </h2>
-          <dl className="mt-4 divide-y divide-black/10 rounded-2xl border border-black/10 bg-white">
+          <dl className="mt-4 divide-y divide-black/10 card-tex rounded-2xl border border-black/10 bg-white">
             {rows.map((r) => (
               <div key={r.label} className="grid gap-1 px-5 py-3 sm:grid-cols-[200px_1fr]">
                 <dt className="text-black/65">{r.label}</dt>
@@ -84,7 +84,7 @@ export default async function Passport({ params }: Props) {
         </section>
         <aside className="grid content-start gap-6">
           {hasProfile ? (
-            <section aria-labelledby="flav" className="rounded-2xl border border-black/10 bg-white p-5">
+            <section aria-labelledby="flav" className="card-tex rounded-2xl border border-black/10 bg-white p-5">
               <h2 id="flav" className="text-2xl">
                 {t('flavour')}
               </h2>

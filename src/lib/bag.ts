@@ -107,7 +107,7 @@ export function renderBagSvg(design: BagDesign, logoHref?: string | null): strin
 <pattern id="speck" width="47" height="53" patternUnits="userSpaceOnUse"><g fill="#000" opacity=".12"><circle cx="5" cy="7" r="1"/><circle cx="19" cy="31" r="1.2"/><circle cx="33" cy="12" r=".9"/><circle cx="41" cy="44" r="1.1"/><circle cx="12" cy="48" r=".8"/><circle cx="27" cy="22" r=".7"/></g></pattern>
 <clipPath id="bag"><path d="M28 24 Q300 6 572 24 L584 780 Q300 796 16 780 Z"/></clipPath>
 </defs>
-<rect width="${BAG_W}" height="${BAG_H}" fill="#efe9dc"/>
+<rect width="${BAG_W}" height="${BAG_H}" fill="#f3ece2"/>
 <ellipse cx="300" cy="786" rx="270" ry="10" fill="#000" opacity=".16"/>
 <g clip-path="url(#bag)">
 <rect width="${BAG_W}" height="${BAG_H}" fill="url(#weave)"/>
