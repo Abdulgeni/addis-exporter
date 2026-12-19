@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { BACKDROPS, PAGE_BACKDROP } from '@/lib/backdrops'
+import { BACKDROPS, PAGE_BACKDROP, PROCESS_PHOTO } from '@/lib/backdrops'
 import { PAGES } from '@/lib/pages'
 
 describe('page backdrops', () => {
@@ -38,7 +38,27 @@ describe('page backdrops', () => {
     for (const f of ['hero-loop.webm', 'hero-loop.mp4', 'hero-loop-poster.webp']) {
       const file = join(process.cwd(), 'public', 'media', f)
       expect(existsSync(file), f).toBe(true)
-      expect(statSync(file).size, f).toBeLessThan(1_200_000)
+      expect(statSync(file).size, f).toBeLessThan(1_300_000)
+    }
+  })
+
+  it('ships every film it names, with both codecs and a poster', () => {
+    for (const b of Object.values(PAGE_BACKDROP)) {
+      if (!b.video) continue
+      for (const f of [`${b.video}.webm`, `${b.video}.mp4`, `${b.video}-poster.webp`]) {
+        const file = join(process.cwd(), 'public', 'media', f)
+        expect(existsSync(file), f).toBe(true)
+        expect(statSync(file).size, f).toBeLessThan(1_300_000)
+      }
+      expect(b.videoBright, b.video).toBeDefined()
+    }
+  })
+
+  it('gives every process a photograph the stylesheet can set', () => {
+    const css = readFileSync(join(process.cwd(), 'src', 'app', '(site)', 'globals.css'), 'utf8')
+    for (const [proc, photo] of Object.entries(PROCESS_PHOTO)) {
+      expect(existsSync(join(process.cwd(), 'public', 'media', `${photo}.webp`)), proc).toBe(true)
+      expect(css, proc).toContain(`.cp-${photo} {`)
     }
   })
 

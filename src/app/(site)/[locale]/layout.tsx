@@ -64,7 +64,6 @@ export default async function LocaleLayout({
           </main>
           <Footer />
           <ChatAssistant />
-          <div aria-hidden="true" className="page-tex" />
           <MotionLayer />
           <SmoothScroll />
         </NextIntlClientProvider>

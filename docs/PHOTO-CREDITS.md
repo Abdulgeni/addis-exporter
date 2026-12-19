@@ -25,9 +25,29 @@ priority, so none of them is on the critical path for the first paint.
 | `u-contact.webp`  | Contact              | Latte art in a blue cup              | Ashwini Chaudhary (Monty) |
 | `u-sample.webp`   | Sample box           | Roasted beans in a kraft bag         | Blake Wisz                |
 
-The looping film on the home page (`hero-loop.webm`, `hero-loop.mp4`, and its poster) was built here from five of
-the photographs above - `u-coffee`, `u-local`, `u-about`, `u-journal` and `u-jute` - with a slow push on each and a
-cross-fade between them. It carries no sound and is covered by the same licence as the photographs it is made from.
+## Supplied by the client (M17)
+
+These were supplied by the client for use as page and card backgrounds. They are not from Unsplash and carry no
+licence we can point at, so [PLACEHOLDER — client to confirm] the rights for each one before launch. Several appear
+to be AI-generated or saved from Pinterest, where the image belongs to whoever posted it.
+
+| File                                                         | Used for                                   |
+| ------------------------------------------------------------ | ------------------------------------------ |
+| `v-beans.*`                                                  | Film behind the offer list header          |
+| `v-cherries.*`                                               | Film behind the About header               |
+| `v-farm.*`                                                   | Film behind the Sites header               |
+| `v-splash.*`                                                 | Film behind the taste matcher header       |
+| `hero-loop.*`                                                | Film on the home page: seed to cup         |
+| `p-wet.webp`                                                 | The photograph under every card by default |
+| `p-drop.webp`                                                | Lot cards, washed                          |
+| `p-basket.webp`                                              | Lot cards, natural                         |
+| `p-pour.webp`                                                | Lot cards, honey                           |
+| `p-ember.webp`                                               | Lot cards, experimental                    |
+| `p-sprout`, `p-sacks`, `p-grinder`, `p-espresso`, `p-branch` | Held for later use                         |
+
+Each film is silent, has no sound track at all, is trimmed to a few seconds and plays forward then backward so the
+loop has no jump. Each is dimmed by a step chosen from its own brightest frame, which is what keeps the headings
+readable over moving pictures.
 
 The two page textures, `tex-paper.webp` and `tex-burlap.webp`, were generated for this site rather than photographed,
 so they tile seamlessly and no licence applies to them.

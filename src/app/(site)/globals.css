@@ -417,6 +417,12 @@ html[data-theme="dark"] {
 
 /* How far each photograph is dimmed. The number is chosen from the photograph's own average brightness, so a
    dark pour and a pale burlap sack both end up at the same weight behind the heading. */
+.ph-25 {
+  filter: contrast(1.08) brightness(0.25) saturate(0.88);
+}
+.ph-35 {
+  filter: contrast(1.06) brightness(0.35) saturate(0.88);
+}
 .ph-45 {
   filter: contrast(1.06) brightness(0.45) saturate(0.88);
 }
@@ -457,27 +463,57 @@ html[data-theme="dark"] {
    anything for the eye to catch. */
 .page-tex {
   position: fixed;
-  inset: -8%;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: var(--page-photo, url("/media/p-wet.webp"));
+  background-size: cover;
+  background-position: center;
+  background-attachment: scroll;
+  will-change: transform;
+  animation: tex-drift 150s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+/* A wash over the photograph. It is as light as the text will allow: enough for a card to read, little
+   enough that the photograph is plainly the background rather than a tint. */
+.page-wash {
+  position: fixed;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
+  background-color: rgb(249 246 242 / 0.74);
+  backdrop-filter: blur(3px);
+}
+html[data-theme="dark"] .page-wash {
+  background-color: rgb(11 15 13 / 0.76);
+}
+
+/* The parchment grain still rides over the photograph, so the page keeps its paper feel. */
+.page-wash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background-image: url("/media/tex-paper.webp");
   background-size: 300px;
   mix-blend-mode: multiply;
-  will-change: transform;
-  animation: tex-drift 150s ease-in-out infinite alternate;
+  opacity: 0.5;
 }
-html[data-theme="dark"] .page-tex {
+html[data-theme="dark"] .page-wash::after {
   mix-blend-mode: screen;
-  opacity: 0.1;
+  opacity: 0.08;
 }
+
 @keyframes tex-drift {
   to {
-    transform: translate3d(2.5%, 1.6%, 0);
+    transform: scale(1.06) translate3d(1.2%, 0.8%, 0);
   }
 }
 
 /* A card: jute over the card colour, with the weave kept faint so text never fights it. */
+/* Glass: a card is a pane over the photograph, not a block of colour. */
 .card-tex {
+  backdrop-filter: blur(6px);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -502,4 +538,89 @@ html[data-theme="dark"] .card-tex::before {
   .hero-film {
     display: none;
   }
+}
+
+/* A photograph under every card, kept faint so it reads as a surface rather than a picture. Lot cards
+   override it with one that matches their process. */
+.card-tex::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--card-photo, url("/media/p-wet.webp"));
+  background-size: cover;
+  background-position: center;
+  opacity: 0.1;
+}
+html[data-theme="dark"] .card-tex::after {
+  opacity: 0.16;
+}
+.cp-p-drop {
+  --card-photo: url("/media/p-drop.webp");
+}
+.cp-p-basket {
+  --card-photo: url("/media/p-basket.webp");
+}
+.cp-p-pour {
+  --card-photo: url("/media/p-pour.webp");
+}
+.cp-p-ember {
+  --card-photo: url("/media/p-ember.webp");
+}
+
+/* Which photograph stands behind each page. */
+.pb-u-about {
+  --page-photo: url("/media/u-about.webp");
+}
+.pb-u-services {
+  --page-photo: url("/media/u-services.webp");
+}
+.pb-u-local {
+  --page-photo: url("/media/u-local.webp");
+}
+.pb-u-intl {
+  --page-photo: url("/media/u-intl.webp");
+}
+.pb-u-coffee {
+  --page-photo: url("/media/u-coffee.webp");
+}
+.pb-u-sites {
+  --page-photo: url("/media/u-sites.webp");
+}
+.pb-u-direct {
+  --page-photo: url("/media/u-direct.webp");
+}
+.pb-u-project {
+  --page-photo: url("/media/u-project.webp");
+}
+.pb-u-trace {
+  --page-photo: url("/media/u-trace.webp");
+}
+.pb-u-jute {
+  --page-photo: url("/media/u-jute.webp");
+}
+.pb-u-taste {
+  --page-photo: url("/media/u-taste.webp");
+}
+.pb-u-visits {
+  --page-photo: url("/media/u-visits.webp");
+}
+.pb-u-journal {
+  --page-photo: url("/media/u-journal.webp");
+}
+.pb-u-contact {
+  --page-photo: url("/media/u-contact.webp");
+}
+.pb-u-sample {
+  --page-photo: url("/media/u-sample.webp");
+}
+.pb-p-wet {
+  --page-photo: url("/media/p-wet.webp");
+}
+.pb-p-sacks {
+  --page-photo: url("/media/p-sacks.webp");
+}
+.pb-p-espresso {
+  --page-photo: url("/media/p-espresso.webp");
 }

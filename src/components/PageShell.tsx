@@ -6,7 +6,23 @@ import { DENSE, PAGE_BACKDROP } from '@/lib/backdrops'
 import { type PageKey, pageByKey } from '@/lib/pages'
 import { alternatesFor, breadcrumbLd, socialFor } from '@/lib/seo'
 
-const BUILT = new Set(['M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16'])
+const BUILT = new Set([
+  'M3',
+  'M4',
+  'M5',
+  'M6',
+  'M7',
+  'M8',
+  'M9',
+  'M10',
+  'M11',
+  'M12',
+  'M13',
+  'M14',
+  'M15',
+  'M16',
+  'M17',
+])
 
 type Params = { params: Promise<{ locale: string }> }
 
@@ -37,6 +53,8 @@ export async function PageShell({
   const art = back?.art
   // A repeating drawing covers the whole header, so it is drawn fainter than a single scene.
   const dense = art ? DENSE.has(art) : false
+  // the page's own photograph stands behind the whole page, with a wash over it so the text reads
+  const pageBg = back?.photo ?? 'p-wet'
   const tone = dense ? 'text-jade-d/14' : 'text-jade-d/26'
   return (
     <>
@@ -51,6 +69,8 @@ export async function PageShell({
           )}
         />
       )}
+      <div aria-hidden="true" className={`page-tex pb-${pageBg}`} />
+      <div aria-hidden="true" className="page-wash" />
       <section className="grain relative isolate overflow-hidden bg-canopy px-4 pt-24 pb-20 text-mist sm:px-[5vw]">
         {back?.photo ? (
           <>
@@ -67,7 +87,7 @@ export async function PageShell({
             <div aria-hidden="true" className="absolute inset-0 -z-30 bg-canopy-2/35 mix-blend-color" />
             <div
               aria-hidden="true"
-              className="absolute inset-0 -z-30 bg-[linear-gradient(100deg,rgb(22_16_11/0.93)_0%,rgb(22_16_11/0.78)_46%,rgb(22_16_11/0.24)_100%)]"
+              className={`absolute inset-0 -z-30 ${back.video ? 'bg-[linear-gradient(100deg,rgb(22_16_11/0.97)_0%,rgb(22_16_11/0.95)_55%,rgb(22_16_11/0.6)_100%)]' : 'bg-[linear-gradient(100deg,rgb(22_16_11/0.93)_0%,rgb(22_16_11/0.78)_46%,rgb(22_16_11/0.24)_100%)]'}`}
             />
           </>
         ) : (
@@ -82,13 +102,31 @@ export async function PageShell({
           <i />
           <i />
         </div>
+        {back?.video ? (
+          // biome-ignore lint/a11y/noAriaHiddenOnFocusable: it has no controls, so nothing in it can take focus
+          <video
+            aria-hidden="true"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster={`/media/${back.video}-poster.webp`}
+            className={`hero-film ph-${back.videoBright ?? 55} absolute inset-0 -z-30 h-full w-full object-cover`}
+          >
+            <source src={`/media/${back.video}.webm`} type="video/webm" />
+            <source src={`/media/${back.video}.mp4`} type="video/mp4" />
+          </video>
+        ) : null}
         {art && !back?.photo ? <BackdropArt kind={art} id="hero" className={`drift -z-10 ${tone}`} /> : null}
         <div aria-hidden="true" className="hairline absolute inset-x-0 bottom-0 -z-10 h-px" />
         <div className="relative mx-auto max-w-[1240px]">
           <h1 className="text-[clamp(40px,5.8vw,78px)] leading-[1.0] tracking-[-0.02em]">
             {t(`pages.${pageKey}.title`)}
           </h1>
-          <p className="mt-6 max-w-[58ch] text-[1.0625rem] leading-relaxed text-mist/80 sm:text-lg">
+          <p
+            className={`mt-6 max-w-[58ch] text-[1.0625rem] leading-relaxed sm:text-lg ${back?.video ? 'text-mist' : 'text-mist/80'}`}
+          >
             {t(`pages.${pageKey}.lead`)}
           </p>
           {BUILT.has(module) ? null : (

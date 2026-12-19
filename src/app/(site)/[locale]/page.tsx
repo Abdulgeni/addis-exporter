@@ -29,6 +29,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   ] as const
   return (
     <>
+      <div aria-hidden="true" className="page-tex pb-p-espresso" />
+      <div aria-hidden="true" className="page-wash" />
       <JsonLd data={[organizationLd(), websiteLd()]} />
       <section className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-canopy text-mist">
         <picture>
@@ -53,7 +55,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           playsInline
           preload="none"
           poster="/media/hero-loop-poster.webp"
-          className="hero-film absolute inset-0 -z-10 h-full w-full object-cover"
+          className="hero-film ph-45 absolute inset-0 -z-10 h-full w-full object-cover"
         >
           <source src="/media/hero-loop.webm" type="video/webm" />
           <source src="/media/hero-loop.mp4" type="video/mp4" />

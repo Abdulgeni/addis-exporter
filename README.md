@@ -80,9 +80,12 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
 - Phase 4, module M15: photographic page headers and a palette taken from them. Fifteen coffee
   photographs from Unsplash fill the page headers, each dimmed to suit its own brightness, and the palette is sampled
   from the photographs themselves. Credits in `docs/PHOTO-CREDITS.md`. No new packages.
-- Phase 4, module M16 (this build): surfaces. The page is warm paper and cards are woven jute, from two seamless tiles
+- Phase 4, module M16: surfaces. The page is warm paper and cards are woven jute, from two seamless tiles
   generated for this site; each lot card carries a mark for its process; and the home hero plays a looping film built
   from the page photographs. No new packages.
+- Phase 4, module M17 (this build): the client's own coffee photographs and films. There is no flat colour behind a
+  page any more: each page fixes its own photograph across the viewport under a light wash, cards are glass over it,
+  five silent films play behind page headers, and each lot card carries a photograph of its process. No new packages.
 
 ## Requirements
 

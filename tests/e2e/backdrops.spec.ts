@@ -44,6 +44,10 @@ test.describe('surfaces', () => {
     await page.goto('/en/coffee')
     const tex = page.locator('.page-tex')
     await expect(tex).toHaveAttribute('aria-hidden', 'true')
+    await expect(page.locator('.page-wash')).toHaveAttribute('aria-hidden', 'true')
+    // the page's photograph, not a colour, stands behind it
+    const img = await tex.evaluate((el) => getComputedStyle(el).backgroundImage)
+    expect(img).toContain('/media/')
     const cards = page.locator('.card-tex')
     expect(await cards.count()).toBeGreaterThan(0)
     const motifs = page.locator('svg[data-motif]')
@@ -63,6 +67,19 @@ test.describe('surfaces', () => {
     expect(await film.evaluate((v: HTMLVideoElement) => v.muted && v.loop)).toBe(true)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/en')
+    await expect(page.locator('video.hero-film')).toBeHidden()
+  })
+})
+
+test.describe('films', () => {
+  test('a page with a film plays it silently and drops it under reduced motion', async ({ page }) => {
+    await page.goto('/en/coffee')
+    const film = page.locator('video.hero-film')
+    await expect(film).toHaveAttribute('aria-hidden', 'true')
+    await expect(film).toHaveAttribute('preload', 'none')
+    expect(await film.evaluate((v: HTMLVideoElement) => v.muted && v.loop)).toBe(true)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/en/coffee')
     await expect(page.locator('video.hero-film')).toBeHidden()
   })
 })

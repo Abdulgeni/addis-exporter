@@ -25,24 +25,30 @@ brown of M11, where mid-brown covered everything.
 Every pair was checked before it was used: body text sits at 16.8:1, muted text at 6.3:1, amber links at 6.8:1, and
 pale text on the near-black at 16.9:1. Dark mode re-points the same tokens; no component mentions a colour directly.
 
-## Surfaces and the home film (M16)
+## The photograph is the background (M16 to M18)
 
-The page is no longer flat white. A seamless parchment tile (`tex-paper.webp`, 512px, about 1 KB) is laid over the
-page colour with a multiply blend, so the palette still decides the hue and the page reads as warm paper. It drifts
-over 150 seconds, which gives the whole page movement without anything for the eye to catch. Dark mode switches the
-blend to screen at a tenth of the strength.
+There is no flat colour behind a page any more. Each page fixes its own photograph across the whole viewport
+(`.page-tex`, with `--page-photo` set by a `.pb-*` class from the page's entry in `src/lib/backdrops.ts`), drifting
+and scaling very slowly. Over it sits a single wash (`.page-wash`): a light veil with a small blur, as light as the
+text will allow, plus the parchment grain. The palette tokens still set the wash and the type, but what a visitor
+sees behind the page is the photograph.
 
-Cards carry a second tile, a woven jute (`tex-burlap.webp`), through `.card-tex`. Both tiles were generated for this
-site rather than photographed, which is why they tile with no seam and cost almost nothing to download.
+Cards are panes of glass over that photograph rather than blocks of colour: translucent, blurred behind
+(`.card-tex`), with the woven jute tile and a photograph at a tenth of full strength under the text.
 
-On the offer list, each lot card also carries a mark for its process (`src/components/ProcessMotif.tsx`): water for
-washed, cherries drying under the sun for natural, a comb and a drop for honey, a flask for experimental. It is
-decorative - the process is in the card's text as well - and it is drawn at 13% so it never competes with the figures.
+On the offer list every lot card carries a photograph of its own process across the top of the card - cherries on the
+branch for natural, water for washed, a pour for honey, embers for experimental - with the same four images set as
+the card's own faint background (`PROCESS_PHOTO`), and a drawn mark in the corner (`ProcessMotif`). The photograph is
+decorative and hidden from screen readers, because the card states the process in words as well.
 
-The home page hero plays a looping film built from five of the page photographs, with a slow push on each and a
-cross-fade between them (16 seconds, 1024x576, about 745 KB). It is muted, has no sound track at all, and carries
-`preload="none"`, so the still photograph underneath is what the browser paints first and the largest paint is
-unaffected. Reduced motion removes the film and leaves the still.
+Five silent films play behind page headers: the offer list, About, Sites, the taste matcher, and the home page, which
+runs a seed-to-cup montage. Each is trimmed to a few seconds and plays forward then backward, so the loop has no
+jump, and each carries `preload="none"` with a poster, so the still underneath is what the browser paints first and
+the largest paint is unaffected. Reduced motion removes every film and leaves the still.
+
+A film is dimmed harder than a photograph (`videoBright`, down to `.ph-25`), because what matters for contrast is its
+brightest frame rather than its average, and the scrim over a film is deeper than the scrim over a still. Every one
+of these settings was chosen by measuring: 1,181 text samples across every page, in light and dark, all above AA.
 
 ## Animated page headers (M13)
 

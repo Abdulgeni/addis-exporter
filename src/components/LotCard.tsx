@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 import { ProcessMotif } from '@/components/ProcessMotif'
 import { Link } from '@/i18n/navigation'
+import { PROCESS_PHOTO } from '@/lib/backdrops'
 import { type PublicLot, priceLine } from '@/lib/offer'
 import { AddToBox } from './box/AddToBox'
 
@@ -13,12 +14,28 @@ const STATUS_STYLE: Record<PublicLot['status'], string> = {
 export async function LotCard({ lot, withCompare = true }: { lot: PublicLot; withCompare?: boolean }) {
   const t = await getTranslations('offer')
   const price = priceLine(lot, t('priceOnRequest'))
+  // the card shows what its process is: water for washed, cherries for natural, a pour for honey, embers for experimental
+  const key = lot.process.charAt(0).toUpperCase() + lot.process.slice(1).toLowerCase()
+  const photo = PROCESS_PHOTO[key]
+  const photoClass = photo ? `cp-${photo}` : ''
+
   return (
     <article
-      className="lift flex flex-col card-tex rounded-2xl border border-black/10 bg-white p-5"
+      className={`lift card-tex relative flex flex-col rounded-2xl border border-black/10 bg-white p-5 ${photoClass}`}
       aria-labelledby={`lot-${lot.lotId}`}
     >
       <ProcessMotif process={lot.process} />
+      {photo ? (
+        // decorative: the photograph shows the process, which the card also states in words
+        <img
+          src={`/media/${photo}.webp`}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          className="-mx-5 -mt-5 mb-4 h-32 w-[calc(100%+2.5rem)] max-w-none object-cover"
+        />
+      ) : null}
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className={`rounded-full px-3 py-1 ${STATUS_STYLE[lot.status]}`}>{t(`statusValues.${lot.status}`)}</span>
         {lot.illustrative ? (
