@@ -86,6 +86,8 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
 - Phase 4, module M17 (this build): the client's own coffee photographs and films. There is no flat colour behind a
   page any more: each page fixes its own photograph across the viewport under a light wash, cards are glass over it,
   five silent films play behind page headers, and each lot card carries a photograph of its process. No new packages.
+- Phase 4, module M18 (this build): a CI fix. The workflow drove the browser tests against a database that was never
+  created or migrated, so every page that reads the database answered 500 there. No change to the site itself.
 
 ## Requirements
 

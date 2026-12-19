@@ -29,7 +29,9 @@ jobs:
     env:
       TEST_DATABASE_URL: postgres://ci:ci@127.0.0.1:5432/ci_test
       PAYLOAD_SECRET: ci-build-only
-      DATABASE_URL: postgres://ci:ci@127.0.0.1:5432/ci
+      # The same database the service container creates. The old value named a database that is never created and
+      # never migrated, so every page that reads the database answered 500 during the end-to-end run.
+      DATABASE_URL: postgres://ci:ci@127.0.0.1:5432/ci_test
       NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v5
@@ -47,6 +49,8 @@ jobs:
       - run: pnpm test:db
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
+      # test:db wipes the database it uses, so the schema is rebuilt here for the site the browser tests drive.
+      - run: pnpm migrate
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v5
         if: failure()
