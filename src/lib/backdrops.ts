@@ -43,12 +43,12 @@ export interface BackdropSpec {
 
 /** One composition per page, so no two pages look alike. */
 export const PAGE_BACKDROP: Partial<Record<PageKey, BackdropSpec>> = {
-  about: { art: 'cherries', photo: 'u-about', bright: 100, video: 'v-cherries', videoBright: 35 },
+  about: { art: 'cherries', photo: 'u-about', bright: 100, video: 'v-cherries', videoBright: 25 },
   services: { art: 'steam', photo: 'u-services', bright: 65 },
   servicesLocal: { art: 'gear', photo: 'u-local', bright: 100 },
   servicesInternational: { art: 'globe', photo: 'u-intl', bright: 45 },
-  coffee: { art: 'beans', photo: 'u-coffee', bright: 80, video: 'v-beans', videoBright: 45 },
-  sites: { art: 'contours', photo: 'u-sites', bright: 80, video: 'v-farm', videoBright: 35 },
+  coffee: { art: 'beans', photo: 'u-coffee', bright: 80, video: 'v-beans', videoBright: 25 },
+  sites: { art: 'contours', photo: 'u-sites', bright: 80, video: 'v-farm', videoBright: 25 },
   addisDirect: { art: 'sprouts', photo: 'u-direct', bright: 45 },
   addisCoffeeProject: { art: 'engrave', photo: 'u-project', bright: 55 },
   traceIq: { art: 'signal', photo: 'u-trace', bright: 45 },

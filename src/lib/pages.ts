@@ -35,7 +35,7 @@ export const PAGES: PageDef[] = [
   { key: 'addisCoffeeProject', path: '/projects/addis-coffee-project', module: 'M3' },
   { key: 'traceIq', path: '/tools/trace-iq', module: 'M7', nav: true },
   { key: 'juteBag', path: '/tools/jute-bag', module: 'M6' },
-  { key: 'taste', path: '/tools/taste', module: 'M11' },
+  { key: 'taste', path: '/tools/taste', module: 'M11', nav: true },
   { key: 'visits', path: '/visits', module: 'M5', nav: true },
   { key: 'journal', path: '/journal', module: 'M3', nav: true },
   { key: 'contact', path: '/contact', module: 'M3', nav: true },

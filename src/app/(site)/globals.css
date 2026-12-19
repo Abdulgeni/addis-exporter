@@ -486,7 +486,8 @@ html[data-theme="dark"] {
   backdrop-filter: blur(3px);
 }
 html[data-theme="dark"] .page-wash {
-  background-color: rgb(11 15 13 / 0.76);
+  /* warm, and heavier than the light one: a photograph shows through far more over a dark page */
+  background-color: rgb(18 13 9 / 0.88);
 }
 
 /* The parchment grain still rides over the photograph, so the page keeps its paper feel. */
@@ -623,4 +624,9 @@ html[data-theme="dark"] .card-tex::after {
 }
 .pb-p-espresso {
   --page-photo: url("/media/p-espresso.webp");
+}
+
+/* The Apply button exists for a browser with no JavaScript. Once the filters apply themselves, it is noise. */
+form[data-live="on"] .js-apply {
+  display: none;
 }

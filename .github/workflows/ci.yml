@@ -29,9 +29,10 @@ jobs:
     env:
       TEST_DATABASE_URL: postgres://ci:ci@127.0.0.1:5432/ci_test
       PAYLOAD_SECRET: ci-build-only
-      # The same database the service container creates. The old value named a database that is never created and
-      # never migrated, so every page that reads the database answered 500 during the end-to-end run.
-      DATABASE_URL: postgres://ci:ci@127.0.0.1:5432/ci_test
+      # A database of its own for the browser tests. It must exist and be migrated, which it never was before, so
+      # every page that reads the database answered 500; and it must be separate from the one test:db uses, because
+      # test:db leaves fixture lots behind and a lot with no flavour data turns a skipped test into a failing one.
+      DATABASE_URL: postgres://ci:ci@127.0.0.1:5432/ci_e2e
       NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v5
@@ -47,10 +48,12 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm test:db
+      - name: Create and migrate the database the browser tests drive
+        run: |
+          psql "$TEST_DATABASE_URL" -c 'CREATE DATABASE ci_e2e'
+          pnpm migrate
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      # test:db wipes the database it uses, so the schema is rebuilt here for the site the browser tests drive.
-      - run: pnpm migrate
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v5
         if: failure()

@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { AutoFilters } from '@/components/AutoFilters'
 import { LotCard } from '@/components/LotCard'
 import { PageShell, pageMetadata } from '@/components/PageShell'
 import { Link } from '@/i18n/navigation'
@@ -25,10 +26,9 @@ export default async function Page({ params, searchParams }: Props) {
   const field = 'min-h-11 rounded-lg border border-black/30 bg-white px-3 py-2'
   return (
     <PageShell pageKey="coffee" params={params}>
-      <form
-        method="get"
-        className="grid gap-5 card-tex rounded-2xl border border-black/10 bg-white p-5 md:grid-cols-4"
-        aria-label={t('filters')}
+      <AutoFilters
+        label={t('filters')}
+        className="card-tex grid gap-5 rounded-2xl border border-black/10 bg-white p-5 md:grid-cols-4"
       >
         <fieldset className="md:col-span-2">
           <legend className="font-medium">{t('process')}</legend>
@@ -77,14 +77,15 @@ export default async function Page({ params, searchParams }: Props) {
           {t('tokuma')}
         </label>
         <div className="flex items-end gap-3">
-          <button type="submit" className="min-h-11 rounded-full bg-canopy px-6 py-2 font-medium text-mist">
+          {/* only for a browser with no JavaScript; AutoFilters hides it once it is running */}
+          <button type="submit" className="js-apply min-h-11 rounded-full bg-canopy px-6 py-2 font-medium text-mist">
             {t('apply')}
           </button>
           <Link href="/coffee" className="inline-flex min-h-11 items-center underline underline-offset-4">
             {t('reset')}
           </Link>
         </div>
-      </form>
+      </AutoFilters>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <p role="status" className="text-lg font-medium">

@@ -86,8 +86,11 @@ Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of 
 - Phase 4, module M17 (this build): the client's own coffee photographs and films. There is no flat colour behind a
   page any more: each page fixes its own photograph across the viewport under a light wash, cards are glass over it,
   five silent films play behind page headers, and each lot card carries a photograph of its process. No new packages.
-- Phase 4, module M18 (this build): a CI fix. The workflow drove the browser tests against a database that was never
+- Phase 4, module M18: a CI fix. The workflow drove the browser tests against a database that was never
   created or migrated, so every page that reads the database answered 500 there. No change to the site itself.
+- Phase 4, module M19 (this build): the bar and the filters. One tap opens and closes the small-screen menu, the
+  taste matcher and the portal are reachable from it, the bar fits in all three languages, dark mode is warm again,
+  and the offer-list filters apply themselves. CI gives the browser tests a database of their own.
 
 ## Requirements
 

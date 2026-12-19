@@ -1,4 +1,4 @@
-# M11 to M15: experience, palette and page backgrounds
+# M11 to M19: experience, palette, page backgrounds and the bar
 
 What changed in the look and feel, and what each new part does and does not do. Nothing here needs a database change or a new package.
 
@@ -25,12 +25,40 @@ brown of M11, where mid-brown covered everything.
 Every pair was checked before it was used: body text sits at 16.8:1, muted text at 6.3:1, amber links at 6.8:1, and
 pale text on the near-black at 16.9:1. Dark mode re-points the same tokens; no component mentions a colour directly.
 
+## The bar (M19)
+
+The small-screen menu was a `<details>` element, which needed two taps to close on a phone: the first tap only moved
+focus. It is now `src/components/MobileMenu.tsx`, where the button and the panel sit inside one element, so a tap on
+the button is never read as a tap outside and one tap always toggles. It also closes on Escape, with focus returning
+to the button, on a tap outside, and whenever the route changes. The button carries `aria-expanded` and
+`aria-controls`, and the bars turn into a cross when it is open.
+
+The taste matcher joined the main navigation, and the portal sits beside it: a gold outlined link on a wide screen,
+and an item below a divider in the menu. On a narrow screen the menu also carries the dark-mode switch, which the bar
+itself only has room for from 420px.
+
+Fitting ten links in three languages took measuring rather than guessing. Oromo labels are the longest, and the bar
+overflowed into the language switcher, which is how a navigation link ended up measured at a contrast of 1.1 against
+the gold chip behind it. The switcher now shows short codes with the full language name as its accessible name, the
+sample box is an icon until there is room for its label, and the link padding tightens between 1280px and 1536px.
+Measured across English, Amharic and Oromo at 1280, 1440, 1536 and 1700, the navigation now needs exactly the room it
+has, and nothing overlaps.
+
+## Filters that apply themselves (M19)
+
+The offer list no longer waits for a button. `src/components/AutoFilters.tsx` keeps it a real GET form, so the
+address bar still holds the filters and the page still works with JavaScript off - the Apply button is only hidden
+once the component has mounted. A tick box or the sort order applies at once; typing in the minimum score waits until
+the typing stops. It navigates with a replace and no scrolling, so the page does not jump and the field keeps focus.
+
 ## The photograph is the background (M16 to M18)
 
 There is no flat colour behind a page any more. Each page fixes its own photograph across the whole viewport
 (`.page-tex`, with `--page-photo` set by a `.pb-*` class from the page's entry in `src/lib/backdrops.ts`), drifting
 and scaling very slowly. Over it sits a single wash (`.page-wash`): a light veil with a small blur, as light as the
-text will allow, plus the parchment grain. The palette tokens still set the wash and the type, but what a visitor
+text will allow, plus the parchment grain. In dark mode the wash is warm and heavier, because a photograph shows
+through far more over a dark page; it was still the cold near-black of an earlier palette until M19, which is what
+made a phone in dark mode look grey and muddy. The palette tokens still set the wash and the type, but what a visitor
 sees behind the page is the photograph.
 
 Cards are panes of glass over that photograph rather than blocks of colour: translucent, blurred behind

@@ -25,13 +25,13 @@ test.describe('offer list', () => {
     await expect(page.getByRole('checkbox', { name: 'Natural' })).not.toBeChecked()
   })
 
-  test('the filter form is a plain GET form, so it works without scripts and the result can be shared', async ({
-    page,
-  }) => {
+  test('the filters apply themselves and the result can still be shared as a link', async ({ page }) => {
     await page.goto('/en/coffee')
     await page.getByRole('checkbox', { name: 'Washed' }).check()
-    await page.getByRole('button', { name: 'Show lots' }).click()
+    // no button to press: the choice applies on its own and the address bar carries it
     await expect(page).toHaveURL(/process=Washed/)
+    await page.reload()
+    await expect(page.getByRole('checkbox', { name: 'Washed' })).toBeChecked()
   })
 
   test('a lot card shows the producer-set price on Tokuma lots and the Illustrative badge', async ({ page }) => {

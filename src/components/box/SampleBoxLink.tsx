@@ -21,11 +21,11 @@ export function SampleBoxLink() {
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
-        className="sm:hidden"
+        className="2xl:hidden"
       >
         <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z M3 7.5 12 12l9-4.5 M12 12v9" />
       </svg>
-      <span className="sr-only sm:not-sr-only">{t('sampleBox')}</span>
+      <span className="sr-only 2xl:not-sr-only">{t('sampleBox')}</span>
       {n > 0 ? <span className="rounded-full bg-gold-d px-2 text-canopy">{n}</span> : null}
     </Link>
   )

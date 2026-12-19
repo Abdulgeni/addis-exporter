@@ -58,7 +58,11 @@ test('mobile menu lists the main pages', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobile only')
   await page.goto('/en')
   await page.getByText('Menu').click()
-  await expect(page.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'Coffee' })).toBeVisible()
+  const menu = page.getByRole('navigation', { name: 'Mobile' })
+  // exact, because 'Find your coffee' also contains the word
+  await expect(menu.getByRole('link', { name: 'Coffee', exact: true })).toBeVisible()
+  await expect(menu.getByRole('link', { name: 'Find your coffee' })).toBeVisible()
+  await expect(menu.getByRole('link', { name: 'Portal' })).toBeVisible()
 })
 
 test('footer shows the one contact phone number as a tel link', async ({ page }) => {
