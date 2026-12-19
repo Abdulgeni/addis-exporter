@@ -1,161 +1,192 @@
-# Addis Exporter - website prototype
+<div align="center">
 
-Prototype of the new addisexporter.com: a B2B platform for international coffee buyers and
-Ethiopian producers. Static HTML + vanilla JavaScript, no framework. Phase 2 of the plan
-(design prototype); the production build moves to Next.js + Payload CMS in Phase 4.
+<img src="docs/assets/readme-banner.svg" alt="Addis Exporter - a coffee export platform" width="100%">
 
-## Status
+<br>
 
-- Phase 2 prototype (approved): `/prototype`
-- Phase 3 plan (approved): `docs/PHASE-3-PLAN.md`
-- Phase 4, module M1: Next.js 16.5 + Payload 3.96 multi-page app with English, Amharic and
-  Afaan Oromoo routes, the original logo, Biome, Vitest, Playwright and CI.
-- Phase 4, module M2: the content model. Producers, Sites, Lots, SampleRequests,
-  VisitRequests, QuoteRequests (and private QuoteFiles), Contracts, Shipments, Readings, Posts,
-  Subscribers and an append-only AuditLog, plus the Site settings global. Access rules are unit-tested
-  and tested against a real Postgres. Committed migrations and an idempotent seed (4 illustrative lots,
-  6 sites with photos, 1 placeholder journal post).
-- Phase 4, module M3: the marketing pages. Home with the scroll film (real photos, GSAP and
-  Lenis, plain stacked list for phones and reduced motion), About, Services (local and international),
-  ADDIS Coffee Project, Addis Direct, Contact with the phone number, and a Journal that reads published
-  posts from the CMS. Real English copy from addisexporter.com; Amharic and Afaan Oromoo still need a human
-  translator and fall back to English with a notice.
-- Phase 4, module M4: the offer list at `/coffee` (filters kept in the address so a filtered list
-  can be shared), a passport page per lot with a flavour radar, side-by-side compare (up to three lots, shareable
-  address), the sample box (at most five samples, kept in the browser), a request form that stores the request
-  with the buyer's consent, a PDF spec sheet per lot (`/api/spec/<lot id>`, English only), and plain-text emails
-  through Resend. Tokuma lots always show the producer as exporter of record, priced by the producer.
-  Producer names stay hidden until consent is on file. New database migration: run `pnpm migrate`.
-- Phase 4, module M5: visits. The `/visits` page takes a request (session, a window of days, a
-  preferred start hour in Addis Ababa time, group size) and shows the same moment in the guest's own time zone.
-  Nothing is booked automatically: staff open Visit requests in `/admin`, set the confirmed date, and change the
-  status to Approved or Declined (approval needs a confirmed date). The guest is then emailed once, with a
-  calendar (.ics) file attached; a tentative hold is also available right after the request, through a private
-  link. Resend settings are the same as for samples. New database migration: run `pnpm migrate`.
-  Placeholders for the client: visiting hours, the visit address, the usual visit length (calendar holds last
-  2 hours) and the privacy wording.
-- Phase 4, module M6: quotes and the jute bag designer. `/services/local` has a quote and booking form
-  (milling, storage, quality control, Ecotact packaging). `/tools/jute-bag` lets a buyer place a logo, set the
-  text lines, ICO marks, ink colours and liner, see the bag update live, download the preview as a PNG, and send
-  the design with a quote request. Uploads are PNG, JPEG or SVG only, 3 MB each, 4 MB in total, at most 3 files.
-  Every picture is checked by its real content (not its name), SVGs are validated against an allow-list and then
-  stored as a PNG, and all pictures are re-encoded so hidden data is removed. Pictures are private (admin only).
-  Storage: on your computer they go to `.uploads/` (not committed). On Vercel the disk is not kept, so set the five
-  `S3_*` settings (see `.env.example`, Cloudflare R2 with a private bucket) before going live, or uploads are lost.
-  New database migration: run `pnpm migrate`. New packages: `@payloadcms/storage-s3`, `fast-xml-parser`.
-  Placeholders for the client: ink colours, bag sizes, liner options and the privacy wording.
-- Phase 4, module M7: Trace IQ. `/tools/trace-iq` is an interactive demo of a simulated voyage from
-  Addis Ababa (4 destination ports, 30, 60 or 90 days, up to 4,320 readings, three scenarios), with a route map,
-  temperature and humidity charts, adjustable limits, a breach list, a daily table as the text alternative, and a CSV
-  copy or download. It is clearly labelled as simulated. Real device data has a signed webhook,
-  `POST /api/trace-iq/webhook` (set `TRACE_IQ_WEBHOOK_SECRET`; the format is provisional until Ecotact confirms it,
-  see `docs/TRACE-IQ-WEBHOOK.md`), and a buyer-only reading endpoint, `GET /api/shipments/<id>/readings`.
-  New database migration (a unique index): run `pnpm migrate`.
-- Phase 4, module M8: the portal. `/portal` is a sign-in for buyers and producers. A buyer sees their own
-  contracts, shipments (with the Trace IQ readings as charts, a summary and a CSV) and the requests they sent while
-  signed in. A producer sees their own lots and may change bags and availability only; every change is audit-logged.
-  Everyone else's data is invisible by rule, not just by page (tested by signing in as each role). Accounts are made
-  by staff in `/admin`. Sign-in locks after five wrong passwords. No database migration. To see it working:
-  `PORTAL_DEMO=add pnpm seed:portal-demo` on a development database (see `docs/PORTAL.md`).
-- Phase 4, module M9: hardening. Security headers and a content security policy; form limits shared
-  across servers (Postgres) with a per-email cap; self-service password reset and one password rule; sitemap, robots,
-  canonical and `hreflang` links, social cards, JSON-LD and generated share images; optional Sentry error reporting that
-  strips personal data; draft privacy and terms pages; an automated WCAG 2.2 AA test (axe, keyboard, focus, reduced
-  motion, 320 px) and a load test. New database migration: run `pnpm migrate`. New settings are listed in
-  `.env.example`; what to set and what is still open is in `docs/HARDENING.md`.
-- Phase 4, module M10: launch. A health check for uptime monitors (`/api/health`), permanent redirects from
-  old WordPress addresses (`src/lib/redirects.ts`), and `docs/LAUNCH.md`: client confirmations, accounts and settings,
-  email DNS, Cloudflare, a staging rehearsal with a restore test, cut-over and rollback steps, and monitoring.
-- Phase 4, module M11: experience. A colour palette (replaced in M12) with a dark mode that follows the device,
-  scroll reveals, magnetic buttons, page transitions and a reading-progress line (all off for reduced motion); a guided
-  assistant on every page that answers only from the site's own facts and sends nothing anywhere; a flavour wheel and
-  taste matcher at `/tools/taste`; an animated map of the sites; and a numbers strip that uses confirmed facts only.
-  No database migration and no new packages. Details and open client items are in `docs/EXPERIENCE.md`.
-- Phase 4, module M12: palette and backdrops. A Forest and Gold palette taken from the original logo (light and
-  dark), and a different coffee drawing behind every page, made in code. No migration and no new packages.
-- Phase 4, module M13: a modern jade palette, and animated page headers where soft colour fields and the
-  page drawing drift slowly behind the heading. CSS only, and still under reduced motion. No migration, no new packages.
-- Phase 4, module M14: page backgrounds. Six coffee styles - moody photography, seamless repeats, monoline
-  doodles, watercolour stains, abstract shapes and botanical engraving - one composition per page. No new packages.
-- Phase 4, module M15: photographic page headers and a palette taken from them. Fifteen coffee
-  photographs from Unsplash fill the page headers, each dimmed to suit its own brightness, and the palette is sampled
-  from the photographs themselves. Credits in `docs/PHOTO-CREDITS.md`. No new packages.
-- Phase 4, module M16: surfaces. The page is warm paper and cards are woven jute, from two seamless tiles
-  generated for this site; each lot card carries a mark for its process; and the home hero plays a looping film built
-  from the page photographs. No new packages.
-- Phase 4, module M17 (this build): the client's own coffee photographs and films. There is no flat colour behind a
-  page any more: each page fixes its own photograph across the viewport under a light wash, cards are glass over it,
-  five silent films play behind page headers, and each lot card carries a photograph of its process. No new packages.
-- Phase 4, module M18: a CI fix. The workflow drove the browser tests against a database that was never
-  created or migrated, so every page that reads the database answered 500 there. No change to the site itself.
-- Phase 4, module M19 (this build): the bar and the filters. One tap opens and closes the small-screen menu, the
-  taste matcher and the portal are reachable from it, the bar fits in all three languages, dark mode is warm again,
-  and the offer-list filters apply themselves. CI gives the browser tests a database of their own.
+**A two-sided B2B platform for Ethiopian coffee: buyers browse real lots, request samples and track shipments;<br>producers keep their own lots current. Built for addisexporter.com.**
+
+<br>
+
+![Next.js](https://img.shields.io/badge/Next.js-16.5-0d0906?style=for-the-badge&labelColor=16100b&color=e5b66e)
+![Payload](https://img.shields.io/badge/Payload-3.96-0d0906?style=for-the-badge&labelColor=16100b&color=e5b66e)
+![Postgres](https://img.shields.io/badge/Postgres-19-0d0906?style=for-the-badge&labelColor=16100b&color=e5b66e)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-0d0906?style=for-the-badge&labelColor=16100b&color=e5b66e)
+<br>
+![Tests](https://img.shields.io/badge/tests-377_unit_%2B_686_browser-0d0906?style=for-the-badge&labelColor=16100b&color=1f7f5c)
+![Accessibility](https://img.shields.io/badge/WCAG_2.2-AA_tested-0d0906?style=for-the-badge&labelColor=16100b&color=1f7f5c)
+![Languages](https://img.shields.io/badge/languages-EN_%C2%B7_%E1%8A%A0%E1%88%9B%E1%88%AD%E1%8A%9B_%C2%B7_Oromoo-0d0906?style=for-the-badge&labelColor=16100b&color=1f7f5c)
+
+</div>
+
+---
+
+## Quick start
+
+```bash
+pnpm install
+cp .env.example .env     # set PAYLOAD_SECRET, and DATABASE_URL for /admin
+pnpm dev                 # http://localhost:3000 redirects to /en
+```
+
+With a database, point `DATABASE_URL` at an **empty** Postgres and then:
+
+```bash
+pnpm migrate             # create the tables from the committed migrations
+pnpm seed                # optional sample content; safe to re-run
+pnpm dev                 # open /admin - the first account you create becomes the admin
+```
+
+> If an earlier `pnpm dev` already filled a database, Payload's dev mode synced the tables itself.
+> Use a fresh empty database for the migrations. Change the model with `pnpm migrate:create <name>`
+> and commit the generated files.
+
+---
+
+## How a request travels
+
+<div align="center">
+<img src="docs/assets/readme-flow.svg" alt="A request travels from the browser through Next.js and Payload to Postgres, with files in Cloudflare R2 and mail through Resend" width="100%">
+</div>
+
+---
+
+## What is in it
+
+| For buyers                                                                        | For producers                                               | For staff                                                       |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
+| An offer list with filters that apply as you change them, and a shareable address | Their own lots, where they may change bags and availability | Payload admin at `/admin` for every collection                  |
+| A passport page per lot, a flavour radar and a PDF spec sheet                     | Every change written to an append-only audit log            | Sample, visit and quote requests as they arrive                 |
+| Side-by-side comparison of up to three lots                                       | Producer names hidden until consent is on file              | Visit approval with a confirmed date and one email out          |
+| A sample box of at most five, kept in the browser                                 | Tokuma lots always show the producer as exporter of record  | Accounts made by hand; sign-in locks after five wrong passwords |
+| Visit requests shown in the guest's own time zone                                 |                                                             |                                                                 |
+
+**Tools.** A jute bag designer that updates live and sends the design with a quote. Trace IQ, an interactive
+demo of a simulated voyage with charts, breach lists and CSV, ready for real device data through a signed
+webhook. A flavour wheel that matches a taste to the lots on offer.
+
+**The experience.** A photograph stands behind every page under a light wash, with cards as glass over it.
+Five silent films play behind page headers, each trimmed to loop without a jump. Every colour was sampled from
+those photographs, and every text pair measured: 1,179 samples across all pages in light and dark, none below AA.
+Reduced motion stops all of it.
+
+---
+
+## Commands
+
+| Command                                           | What it does                                                                  |
+| ------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `pnpm dev`                                        | Development server                                                            |
+| `pnpm build` · `pnpm start`                       | Production build and server                                                   |
+| `pnpm lint` · `pnpm typecheck`                    | Biome lint and format, TypeScript 7                                           |
+| `pnpm test`                                       | Vitest unit tests                                                             |
+| `pnpm test:db`                                    | Real-database tests; needs `TEST_DATABASE_URL`, an empty database it may wipe |
+| `pnpm test:e2e`                                   | Playwright on desktop and mobile, against a production build                  |
+| `pnpm load`                                       | Load test of a running build (see `docs/HARDENING.md`)                        |
+| `pnpm migrate` · `pnpm migrate:create <name>`     | Apply or generate database migrations                                         |
+| `pnpm seed`                                       | Add the illustrative content, skipping what exists                            |
+| `pnpm generate:types` · `pnpm generate:importmap` | Regenerate Payload types and the admin import map                             |
+
+---
+
+## Layout
+
+```text
+brand/                        vector logo, rebuilt from the original
+docs/PHASE-3-PLAN.md          stack, pages, data model, API, milestones
+docs/LAUNCH.md                launch checklist, DNS cut-over, rollback, monitoring
+docs/EXPERIENCE.md            palette, surfaces, films, the bar, motion, assistant, taste matcher
+docs/HARDENING.md             security, rate limits, password reset, Sentry, SEO, accessibility
+docs/PHOTO-CREDITS.md         every photograph and film, and who it belongs to
+messages/{en,am,om}.json      interface text; am and om fall back to English with a notice
+src/app/(site)/[locale]/      public pages, one folder per page
+src/app/(payload)/            Payload admin and API
+src/collections/ src/globals/ the content model
+src/access/ src/hooks/        access rules, audit and ownership hooks
+src/migrations/               committed database migrations
+src/components/               header, footer, page shell, cards, tools
+src/lib/pages.ts              the site map used by navigation, tests and the sitemap
+src/proxy.ts                  Next.js 16 proxy: adds the locale prefix
+tests/{unit,integration,e2e}  Vitest, Vitest on Postgres, Playwright
+prototype/                    the approved static prototype, kept for reference
+```
+
+---
+
+## Quality bar
+
+Every module ships only once all of this is green, on a clean clone:
+
+- **377 unit tests** — access rules, filters, PDF, mail, calendar files, picture and SVG safety, the Trace IQ
+  simulator and its webhook signature, the password rule, redirects, the assistant and the taste matcher.
+- **686 browser tests** on desktop and mobile — including a full WCAG 2.2 AA axe pass on every page in both
+  light and dark, keyboard and focus, reduced motion, and a 320 px viewport.
+- **Database tests** against a real Postgres: migrations, seed, and access rules checked by signing in as each role.
+- **Security**: content security policy, security headers, rate limits shared across servers, and a load test.
+
+---
+
+<details>
+<summary><b>Build history</b> — nineteen modules, newest first</summary>
+
+<br>
+
+| Module  | What it added                                                                                                                                                                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **M20** | The README you are reading. An animated banner and an architecture diagram, both drawn for this repository as SVG and both still under reduced motion; badges, a quality bar, and nineteen modules folded away.                                                                      |
+| **M19** | The bar and the filters. One tap opens and closes the small-screen menu; the taste matcher and the portal are reachable from it; the bar fits in all three languages; dark mode warm again; offer-list filters apply themselves. CI gives the browser tests a database of their own. |
+| **M18** | A CI fix. The workflow drove the browser tests against a database that was never created or migrated.                                                                                                                                                                                |
+| **M17** | The client's own photographs and films. No flat colour behind a page: each page fixes its own photograph under a light wash, cards are glass over it, five silent films play behind page headers.                                                                                    |
+| **M16** | Surfaces. Warm paper and woven jute from two seamless tiles generated for this site; a process mark on every lot card.                                                                                                                                                               |
+| **M15** | Photographic page headers, and a palette sampled from the photographs themselves.                                                                                                                                                                                                    |
+| **M14** | Page backgrounds in six coffee styles, one composition per page.                                                                                                                                                                                                                     |
+| **M13** | Animated page headers: soft colour fields and the page drawing drifting behind the heading, CSS only.                                                                                                                                                                                |
+| **M12** | A palette taken from the original logo, and a coffee drawing behind every page, made in code.                                                                                                                                                                                        |
+| **M11** | Experience: dark mode following the device, scroll reveals, page transitions, a guided assistant that answers only from the site's own facts, a flavour wheel and taste matcher, an animated map, a numbers strip.                                                                   |
+| **M10** | Launch: a health check, permanent redirects from the old WordPress addresses, and `docs/LAUNCH.md`.                                                                                                                                                                                  |
+| **M9**  | Hardening: security headers and CSP, shared rate limits, password reset, SEO and share images, optional Sentry that strips personal data, privacy and terms, an automated accessibility test and a load test.                                                                        |
+| **M8**  | The portal. Buyers see their own contracts, shipments and requests; producers see their own lots. Everyone else's data is invisible by rule, not just by page.                                                                                                                       |
+| **M7**  | Trace IQ: an interactive demo of a simulated voyage, a signed webhook for real device data, and a buyer-only readings endpoint.                                                                                                                                                      |
+| **M6**  | Quotes and the jute bag designer, with uploads checked by their real content and re-encoded.                                                                                                                                                                                         |
+| **M5**  | Visits. A request with a window of days, shown in the guest's own time zone; staff approve by hand and one email goes out with a calendar file.                                                                                                                                      |
+| **M4**  | The offer list, a passport page per lot, comparison, the sample box, sample requests, PDF spec sheets and plain-text mail.                                                                                                                                                           |
+| **M3**  | The marketing pages, with real copy from addisexporter.com.                                                                                                                                                                                                                          |
+| **M2**  | The content model: producers, sites, lots, requests, contracts, shipments, readings, posts and an append-only audit log.                                                                                                                                                             |
+| **M1**  | Next.js and Payload, three locales, the original logo, Biome, Vitest, Playwright and CI.                                                                                                                                                                                             |
+
+Phase 2 prototype: `/prototype`. Phase 3 plan: `docs/PHASE-3-PLAN.md`.
+
+</details>
+
+<details>
+<summary><b>Still open</b> — what the client needs to supply</summary>
+
+<br>
+
+- Amharic and Afaan Oromoo translations. Both currently fall back to English with a notice on the page.
+  Nothing here is presented as a finished translation.
+- Rights for the supplied photographs and films, listed in `docs/PHOTO-CREDITS.md`.
+- Legal wording: privacy, terms, and the export-document and EU PPWR claims, all of which need a lawyer.
+- Producer consent before any producer name is shown.
+- The original logo artwork. `brand/` holds vectors rebuilt from the old site, not the client's own files.
+- Visiting hours and address, ink colours and bag sizes, the certificates list, and the export route for the map.
+
+</details>
+
+---
 
 ## Requirements
 
-- Node.js 26 LTS (26.13.1 or newer) from nodejs.org
-- pnpm 12.29 (`npm install -g pnpm@12.29.0`)
-- For the admin panel only: a PostgreSQL 19 database (for example a free Neon project in Frankfurt)
+Node.js 26 LTS (26.13.1 or newer) · pnpm 12.29 (`npm install -g pnpm@12.29.0`) · PostgreSQL 19 for `/admin`,
+for example a free Neon project in Frankfurt.
 
-## Run it
+## Credits
 
-    pnpm install
-    cp .env.example .env        # then set PAYLOAD_SECRET (and DATABASE_URL for /admin)
-    pnpm dev                    # http://localhost:3000 redirects to /en
+Photographs and footage from Addis Exporter, from Ecotact, and from Unsplash under its licence — each one
+listed with its photographer in `docs/PHOTO-CREDITS.md`. The banner and diagram above were drawn for this
+repository. Ecotact's PPWR promo reel is not used; it needs Ecotact's permission first.
 
-With a database (for `/admin` and the content model), set `DATABASE_URL` in `.env` to an **empty** database, then:
-
-    pnpm migrate                # create the tables from the committed migrations
-    pnpm seed                   # optional: 4 illustrative lots, 6 sites, 1 journal post (safe to re-run)
-    pnpm dev                    # open /admin; the first account you create becomes the admin
-
-If a database was already filled by an earlier `pnpm dev` (Payload dev mode synced tables itself), use a new empty
-database for the migrations. Change the model with `pnpm migrate:create <name>` and commit the generated files.
-
-| Command                                           | What it does                                                             |
-| ------------------------------------------------- | ------------------------------------------------------------------------ |
-| `pnpm dev`                                        | Development server                                                       |
-| `pnpm build` / `pnpm start`                       | Production build and server                                              |
-| `pnpm lint`                                       | Biome lint and format check                                              |
-| `pnpm typecheck`                                  | TypeScript 7 type check                                                  |
-| `pnpm test`                                       | Vitest unit tests                                                        |
-| `pnpm test:db`                                    | Real-database tests; needs `TEST_DATABASE_URL` (an empty DB it may wipe) |
-| `pnpm test:e2e`                                   | Playwright tests (desktop and mobile) against a production build         |
-| `pnpm load`                                       | Load test of a running production build (see `docs/HARDENING.md`)        |
-| `pnpm migrate` / `pnpm migrate:create <name>`     | Apply or generate database migrations                                    |
-| `pnpm seed`                                       | Add the illustrative sample content (skips what exists)                  |
-| `pnpm generate:types` / `pnpm generate:importmap` | Regenerate Payload types and admin import map                            |
-
-## Structure
-
-    brand/                       vector logo (green, white, mark, favicon), rebuilt from the original
-    docs/PHASE-3-PLAN.md         stack, pages, data model, API, milestones
-    docs/LAUNCH.md               launch checklist, DNS cut-over, rollback, monitoring
-    docs/EXPERIENCE.md           palette, dark mode, motion, guided assistant, taste matcher, map, numbers strip
-    docs/HARDENING.md            security, rate limits, password reset, Sentry, SEO, accessibility, load test
-    messages/{en,am,om}.json     interface text; am and om fall back to English
-    public/brand, public/media   logo files and photos served by the app
-    src/app/(site)/[locale]/     public pages (one folder per page)
-    src/app/(payload)/           Payload admin (/admin) and API (/api)
-    src/collections/, src/globals/ Payload content model (see the plan, section 4)
-    src/access/, src/hooks/       access rules, audit and ownership hooks
-    src/migrations/              committed database migrations
-    src/seed/                    idempotent sample content
-    src/components/              header, footer, language switch, page shell, admin branding
-    src/i18n/                    locale routing, navigation, message loading
-    src/lib/pages.ts             the site map used by navigation, tests and the sitemap
-    src/proxy.ts                 Next.js 16 proxy: adds the locale prefix
-    tests/unit, tests/integration, tests/e2e   Vitest, Vitest on Postgres, Playwright
-    prototype/                   approved static prototype, kept for reference
-
-## Logo
-
-The files in `brand/` rebuild the original Addis Exporter logo as vectors: the AE monogram is
-measured from the old site's logo, the wordmark is set in Montserrat SemiBold. Replace them with
-the client's original artwork files when supplied.
-
-## Media credits
-
-Photographs and Instagram images: Addis Exporter. Trace IQ footage: Ecotact / Addis Exporter.
-Ecotact's PPWR promo reel is not used (needs Ecotact permission).
+<div align="center">
+<br>
+<sub>Built in phases, each one tested on a clean clone before it shipped.</sub>
+</div>

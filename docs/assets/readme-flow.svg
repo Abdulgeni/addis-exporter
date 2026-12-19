@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 250" width="1200" height="250" role="img" aria-label="A request travels from the browser through Next.js and Payload to Postgres, with files in Cloudflare R2 and mail through Resend">
+  <title>How a request travels</title>
+  <defs>
+    <linearGradient id="wire" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7d4a0f"/><stop offset="1" stop-color="#e5b66e"/>
+    </linearGradient>
+    <style>
+      .box  { fill: #16100b; stroke: #e5b66e; stroke-opacity: .45; }
+      .cap  { fill: #f7f2eb; font: 600 17px Verdana, Geneva, sans-serif; }
+      .sub  { fill: #c3b6a9; font: 12.5px Verdana, Geneva, sans-serif; }
+      .wire { stroke: url(#wire); stroke-width: 2.4; fill: none; }
+      .pulse { fill: #e5b66e; }
+      .p1 { animation: run 5s linear infinite; }
+      .p2 { animation: run 5s linear infinite; animation-delay: 1.25s; }
+      .p3 { animation: run 5s linear infinite; animation-delay: 2.5s; }
+      .p4 { animation: run 5s linear infinite; animation-delay: 3.75s; }
+      @keyframes run { from { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .p1,.p2,.p3,.p4 { animation: none; opacity: .9; offset-distance: 50%; } }
+    </style>
+  </defs>
+  <rect width="1200" height="250" rx="16" fill="#0d0906"/>
+
+  <path class="wire" d="M196 86 H352"/>
+  <path class="wire" d="M612 86 H768"/>
+
+  <g>
+    <rect class="box" x="36" y="50" width="160" height="72" rx="12"/>
+    <text class="cap" x="116" y="82" text-anchor="middle">Browser</text>
+    <text class="sub" x="116" y="104" text-anchor="middle">en &#183; am &#183; om</text>
+
+    <rect class="box" x="352" y="50" width="260" height="72" rx="12"/>
+    <text class="cap" x="482" y="82" text-anchor="middle">Next.js 16</text>
+    <text class="sub" x="482" y="104" text-anchor="middle">server components &#183; proxy &#183; CSP</text>
+
+    <rect class="box" x="768" y="50" width="260" height="72" rx="12"/>
+    <text class="cap" x="898" y="82" text-anchor="middle">Payload 3</text>
+    <text class="sub" x="898" y="104" text-anchor="middle">content model &#183; access rules</text>
+
+    <rect class="box" x="36" y="150" width="160" height="66" rx="12"/>
+    <text class="cap" x="116" y="180" text-anchor="middle">Resend</text>
+    <text class="sub" x="116" y="200" text-anchor="middle">plain-text mail</text>
+
+    <rect class="box" x="432" y="150" width="200" height="66" rx="12"/>
+    <text class="cap" x="532" y="180" text-anchor="middle">Postgres</text>
+    <text class="sub" x="532" y="200" text-anchor="middle">committed migrations</text>
+
+    <rect class="box" x="868" y="150" width="200" height="66" rx="12"/>
+    <text class="cap" x="968" y="180" text-anchor="middle">Cloudflare R2</text>
+    <text class="sub" x="968" y="200" text-anchor="middle">private uploads</text>
+  </g>
+
+  <circle class="pulse p1" r="4.5" style="offset-path: path('M196 86 H352')"/>
+  <circle class="pulse p2" r="4.5" style="offset-path: path('M612 86 H768')"/>
+  <circle class="pulse p3" r="4.5" style="offset-path: path('M898 122 V134 H532 V150')"/>
+  <circle class="pulse p4" r="4.5" style="offset-path: path('M372 122 V183 H196')"/>
+  <path class="wire" d="M898 122 V134 H532 V150" opacity="0.55"/>
+  <path class="wire" d="M372 122 V183 H196" opacity="0.55"/>
+  <path class="wire" d="M898 122 V134 H968 V150" opacity="0.55"/>
+</svg>
