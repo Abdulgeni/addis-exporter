@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Copy } from '@/components/Copy'
 
 export type Stat = { id: string; value: number; label: string; plain?: boolean }
 
@@ -73,7 +74,9 @@ export function StatsStrip({
         </dl>
         <div className="mt-10 rounded-2xl border border-gold-d/30 p-5">
           <p className="font-medium text-gold-d">{certsTitle}</p>
-          <p className="mt-1 text-mist/90">{certs}</p>
+          <p className="mt-1 text-mist/90">
+            <Copy>{certs}</Copy>
+          </p>
         </div>
       </div>
     </section>

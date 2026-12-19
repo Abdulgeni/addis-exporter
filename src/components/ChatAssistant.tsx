@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
+import { Copy } from '@/components/Copy'
 import { Link } from '@/i18n/navigation'
 import { type Action, FALLBACK, intentById, matchIntent, QUICK } from '@/lib/assistant'
 import { CONTACT } from '@/lib/contact'
@@ -149,7 +150,7 @@ export function ChatAssistant() {
                     m.from === 'me' ? 'ml-auto bg-canopy text-mist' : 'bg-bean-2 text-ink'
                   }`}
                 >
-                  {m.text}
+                  <Copy>{m.text}</Copy>
                 </p>
                 {m.actions.length ? <div className="mt-2 flex flex-wrap gap-2">{m.actions.map(actionNode)}</div> : null}
               </div>

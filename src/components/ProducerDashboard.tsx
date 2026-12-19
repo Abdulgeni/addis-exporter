@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { Copy } from '@/components/Copy'
 import type { ProducerOverview } from '@/lib/portal-data'
 import { LotEditForm } from './LotEditForm'
 import { cellClass, PortalSection } from './portal-ui'
@@ -24,7 +25,9 @@ export async function ProducerDashboard({ data }: { data: ProducerOverview }) {
           <dt className="font-medium">{t('producer.profile.nameShown')}</dt>
           <dd>{yn(p.showName)}</dd>
         </dl>
-        <p className="mt-4 text-sm text-black/70">{t('producer.profile.note')}</p>
+        <p className="mt-4 text-sm text-black/70">
+          <Copy>{t('producer.profile.note')}</Copy>
+        </p>
       </PortalSection>
 
       <PortalSection id="p-lots" title={t('producer.lots.title')}>
@@ -59,7 +62,9 @@ export async function ProducerDashboard({ data }: { data: ProducerOverview }) {
       </PortalSection>
 
       <PortalSection id="p-bookings" title={t('producer.bookings.title')}>
-        <p>{t('producer.bookings.text')}</p>
+        <p>
+          <Copy>{t('producer.bookings.text')}</Copy>
+        </p>
       </PortalSection>
     </div>
   )

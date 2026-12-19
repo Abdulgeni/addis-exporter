@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { Copy } from '@/components/Copy'
 import { PageShell, pageMetadata } from '@/components/PageShell'
 import { VisitForm } from '@/components/VisitForm'
 import { PHOTO } from '@/lib/media'
@@ -40,7 +41,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             ))}
           </ol>
           <p className="mt-6">{t('time')}</p>
-          <p className="mt-3 text-sm text-black/70">{t('hours')}</p>
+          <p className="mt-3 text-sm text-black/70">
+            <Copy>{t('hours')}</Copy>
+          </p>
         </section>
         <VisitForm />
       </div>

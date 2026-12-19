@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { AddToBox } from '@/components/box/AddToBox'
+import { Copy } from '@/components/Copy'
 import { FlavourRadar } from '@/components/FlavourRadar'
 import { JsonLd } from '@/components/JsonLd'
 import { lotRows } from '@/components/LotFacts'
@@ -66,7 +67,11 @@ export default async function Passport({ params }: Props) {
       {lot.illustrative ? (
         <p className="mt-4 inline-block rounded-full border border-black/30 px-3 py-1 text-sm">{o('illustrative')}</p>
       ) : null}
-      {lot.illustrative ? <p className="mt-3 max-w-[64ch] text-black/75">{t('illustrativeNote')}</p> : null}
+      {lot.illustrative ? (
+        <p className="mt-3 max-w-[64ch] text-black/75">
+          <Copy>{t('illustrativeNote')}</Copy>
+        </p>
+      ) : null}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="overview">

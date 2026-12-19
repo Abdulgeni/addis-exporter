@@ -166,7 +166,10 @@ test.describe('origin map and numbers', () => {
     const stats = page.locator('[data-stats]')
     await expect(stats).toContainText('1972')
     await expect(stats).toContainText(String(new Date().getFullYear() - 1972))
-    await expect(stats).toContainText('PLACEHOLDER')
+    // The certificates line is still waiting on Addis Exporter. A visitor should read that as a question put to
+    // them, not as a broken sentence, so the raw bracket is replaced by a marked phrase (M21).
+    await expect(stats).toContainText('Awaiting from Addis Exporter')
+    await expect(stats).not.toContainText('PLACEHOLDER')
   })
 
   test('the counter ends on the real number', async ({ page }) => {
@@ -202,4 +205,21 @@ test.describe('old addresses and the page itself', () => {
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.locator('h1')).toHaveCount(1)
   })
+})
+
+test('no page outside the legal drafts shows a raw placeholder bracket', async ({ page }) => {
+  // The client is shown this site. A sentence still waiting on them reads as a question put to them, not as a
+  // bracket that looks like a bug. The privacy and terms drafts are the deliberate exception (legal.spec.ts).
+  for (const path of [
+    '/en',
+    '/en/visits',
+    '/en/sample-box',
+    '/en/tools/jute-bag',
+    '/en/tools/trace-iq',
+    '/en/coffee',
+  ]) {
+    await page.goto(path)
+    const body = await page.locator('body').innerText()
+    expect(body, path).not.toContain('PLACEHOLDER')
+  }
 })

@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { clientIp, clientIpHeaders } from './client-ip'
 
 // DB-independent: pages, the designer, the browser side of the quote form, and the API checks that run before any
 // database call. A real quote is never stored here; success is mocked in the browser.
 
-let ip = 0
-const headers = () => ({ 'x-forwarded-for': `10.3.${Math.floor(++ip / 250)}.${ip % 250}` })
+const headers = () => clientIpHeaders(3)
 
 // 1x1 transparent PNG
 const TINY_PNG = Buffer.from(
@@ -237,7 +237,7 @@ test.describe('quote API (checks that run before the database)', () => {
   test('a flood from one address is slowed down', async ({ request }) => {
     const h = {
       'x-ratelimit-bypass': 'off',
-      'x-forwarded-for': `10.2.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`,
+      'x-forwarded-for': clientIp(13),
     }
     const codes: number[] = []
     for (let i = 0; i < 7; i++)

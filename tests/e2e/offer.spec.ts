@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
+import { clientIp, clientIpHeaders } from './client-ip'
 
 // These tests must pass with or without a database behind the site (CI has none; the verify command may use Neon).
 // Anything that needs real lots skips itself when the list is empty, and nothing here writes a real request.
 
 const BOX_KEY = 'addis-sample-box-v1'
 const lot = (n: number) => ({ lotId: `TST-${n}-X`, name: `Test lot ${n}`, process: 'Natural' })
-let ip = 0
-const headers = () => ({ 'x-forwarded-for': `10.9.${Math.floor(++ip / 250)}.${ip % 250}` })
+const headers = () => clientIpHeaders(9)
 
 test.describe('offer list', () => {
   test('filters in the address are shown in the form, so a shared link opens as sent', async ({ page }) => {
@@ -186,7 +186,7 @@ test.describe('sample request API', () => {
   test('slows down a flood from one address', async ({ request }) => {
     const h = {
       'x-ratelimit-bypass': 'off',
-      'x-forwarded-for': `10.8.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`,
+      'x-forwarded-for': clientIp(19),
     }
     const codes: number[] = []
     for (let i = 0; i < 7; i++)

@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useMemo, useRef, useState } from 'react'
+import { Copy } from '@/components/Copy'
 import {
   BAG_H,
   BAG_W,
@@ -263,7 +264,9 @@ export function BagDesigner() {
             {inkGroup('textInk', t('ink.text'))}
             {inkGroup('bandInk', t('ink.band'))}
             {inkGroup('markInk', t('ink.mark'))}
-            <p className="text-sm text-black/70">{t('inksNote')}</p>
+            <p className="text-sm text-black/70">
+              <Copy>{t('inksNote')}</Copy>
+            </p>
           </fieldset>
 
           <fieldset className="grid gap-3 card-tex rounded-2xl border border-black/10 bg-white p-5">

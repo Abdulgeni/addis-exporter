@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { getPayload } from 'payload'
+import { Copy } from '@/components/Copy'
 import { DownloadReadings } from '@/components/DownloadReadings'
 import { PageShell, pageMetadata } from '@/components/PageShell'
 import { cellClass, PortalSection } from '@/components/portal-ui'
@@ -71,7 +72,9 @@ export default async function Page({ params }: Props) {
         {sum.count === 0 ? (
           <PortalSection id="s-empty" title={t('shipment.summary')}>
             <p>{t('shipment.empty')}</p>
-            <p className="mt-2 text-sm text-black/70">{t('shipment.liveNote')}</p>
+            <p className="mt-2 text-sm text-black/70">
+              <Copy>{t('shipment.liveNote')}</Copy>
+            </p>
           </PortalSection>
         ) : (
           <>

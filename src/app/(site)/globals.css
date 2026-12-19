@@ -404,6 +404,16 @@ html[data-theme="dark"] {
 }
 
 /* A hairline that brightens as it crosses, used under a page header. */
+/* A sentence still waiting on an answer from Addis Exporter. The colour is inherited, so the text keeps whatever
+   contrast it already had; only a faint amber wash and an edge mark it out. */
+.awaiting {
+  border-radius: 0.25rem;
+  border-left: 2px solid var(--color-gold);
+  background: color-mix(in srgb, var(--color-gold) 10%, transparent);
+  padding: 0.05em 0.4em;
+  font-style: italic;
+}
+
 .hairline {
   background: linear-gradient(90deg, transparent, var(--color-jade-d), var(--color-gold-d), transparent);
   opacity: 0.7;

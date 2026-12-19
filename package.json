@@ -23,6 +23,7 @@
     "migrate": "payload migrate",
     "migrate:create": "payload migrate:create",
     "seed": "payload run src/seed/run.ts",
+    "seed:admin": "payload run src/seed/admin.ts",
     "seed:portal-demo": "payload run src/seed/portal-demo.ts",
     "test:db": "vitest run --config vitest.integration.config.ts",
     "load": "node tests/load/run.mjs"

@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { clientIp, clientIpHeaders } from './client-ip'
 
 // DB-independent: the page, the form behaviour and the API checks that happen before any database call.
 // Real requests are never stored here; success is mocked in the browser.
 
-let ip = 0
-const headers = () => ({ 'x-forwarded-for': `10.6.${Math.floor(++ip / 250)}.${ip % 250}` })
+const headers = () => clientIpHeaders(6)
 const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
 
 const valid = {
@@ -46,6 +46,7 @@ test.describe('time zone readout', () => {
   test.use({ timezoneId: 'Asia/Kolkata' })
   test('shows the same moment in the guest zone and follows the chosen hour', async ({ page }) => {
     await page.goto('/en/visits')
+    await formIsLive(page)
     await page.getByLabel('Earliest day').fill(day(10))
     await expect(page.getByText(/In your time zone \(Asia\/(Kolkata|Calcutta)\)/)).toContainText('11:30')
     await page.getByLabel('Preferred start (Addis Ababa time)').selectOption('14')
@@ -57,12 +58,21 @@ test.describe('guest in Addis Ababa', () => {
   test.use({ timezoneId: 'Africa/Addis_Ababa' })
   test('sees no second time, because it would be the same', async ({ page }) => {
     await page.goto('/en/visits')
+    await formIsLive(page)
     await page.getByLabel('Earliest day').fill(day(10))
     await expect(page.getByText(/In your time zone/)).toHaveCount(0)
   })
 })
 
+// React has to take the form over before any of this works: until then a fill is invisible to the component and
+// the submit button posts natively. "Earliest day" gets its min attribute from an effect that runs on mount, so
+// a min means the form is live. Without this wait these tests race hydration and fail about one run in three.
+async function formIsLive(page: import('@playwright/test').Page) {
+  await expect(page.getByLabel('Earliest day')).toHaveAttribute('min', /\d{4}-\d{2}-\d{2}/)
+}
+
 async function fillForm(page: import('@playwright/test').Page, from: string, to: string) {
+  await formIsLive(page)
   await page.getByLabel('Earliest day').fill(from)
   await page.getByLabel('Latest day').fill(to)
   await page.getByLabel('Number of guests').fill('3')
@@ -153,7 +163,7 @@ test.describe('visit API', () => {
   test('a flood from one address is slowed down', async ({ request }) => {
     const h = {
       'x-ratelimit-bypass': 'off',
-      'x-forwarded-for': `10.5.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`,
+      'x-forwarded-for': clientIp(16),
     }
     const codes: number[] = []
     for (let i = 0; i < 7; i++) {

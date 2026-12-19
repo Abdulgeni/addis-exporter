@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Copy } from '@/components/Copy'
 import { MAP_H, MAP_W, outlinePath, project, routePath, ZONES } from '@/lib/origin-map'
 
 type Props = { geraSites: string[]; southSites: string[]; heading?: 'h2' | 'h3' }
@@ -140,7 +141,9 @@ export function OriginMap({ geraSites, southSites, heading: Heading = 'h3' }: Pr
           <circle ref={dot} r="6" fill="#16100b" stroke="#e5b66e" strokeWidth="3" opacity="0" />
         </svg>
         <figcaption className="mt-3 flex flex-wrap items-center gap-3 text-sm text-black/70">
-          <span>{t('port')}</span>
+          <span>
+            <Copy>{t('port')}</Copy>
+          </span>
           <button
             type="button"
             onClick={play}

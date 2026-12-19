@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
+import { Copy } from '@/components/Copy'
 import { Link } from '@/i18n/navigation'
 import { SAMPLE_CAP } from '@/lib/constants'
 import { clearBox, removeItem, useSampleBox } from './store'
@@ -105,7 +106,9 @@ export function SampleBoxForm({ dhlNote }: { dhlNote: string }) {
         <p className="mt-3 text-sm text-black/65">
           {box.length}/{SAMPLE_CAP}
         </p>
-        <p className="mt-4">{dhlNote}</p>
+        <p className="mt-4">
+          <Copy>{dhlNote}</Copy>
+        </p>
         <p className="mt-3 text-sm text-black/70">{t('note')}</p>
       </section>
 
@@ -154,7 +157,9 @@ export function SampleBoxForm({ dhlNote }: { dhlNote: string }) {
         </div>
         <label className="flex items-start gap-3">
           <input type="checkbox" name="consent" required className="mt-1 size-5" />
-          <span>{f('consent')}</span>
+          <span>
+            <Copy>{f('consent')}</Copy>
+          </span>
         </label>
         <p role="alert" className="min-h-6 text-cherry">
           {error}

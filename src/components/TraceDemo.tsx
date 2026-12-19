@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Copy } from '@/components/Copy'
 import {
   type Breach,
   dailySummary,
@@ -635,7 +636,9 @@ export function TraceDemo() {
         </div>
       </details>
 
-      <p className="text-sm text-black/70">{t('liveNote')}</p>
+      <p className="text-sm text-black/70">
+        <Copy>{t('liveNote')}</Copy>
+      </p>
     </div>
   )
 }

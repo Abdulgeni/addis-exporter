@@ -12,7 +12,7 @@
     "sampleBox": "Sample box",
     "comingIn": "The full page arrives in module {module}.",
     "allPages": "Every page",
-    "placeholderNotice": "Placeholder strings for glyph and layout testing, not final copy. Client translators supply all {language} text; untranslated text shows in English.",
+    "placeholderNotice": "This page is shown in English. The {language} version is being prepared by Addis Exporter's own translator, so that every word is checked by a person rather than machine-translated.",
     "languages": {
       "en": "English",
       "am": "Amharic",

@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
+import { Copy } from '@/components/Copy'
 import type { BagDesign } from '@/lib/bag'
 import { CONTACT } from '@/lib/contact'
 
@@ -157,7 +158,9 @@ export function QuoteForm({
       </div>
       <label className="flex items-start gap-3">
         <input type="checkbox" name="consent" required className="mt-1 size-5" />
-        <span>{f('consent')}</span>
+        <span>
+          <Copy>{f('consent')}</Copy>
+        </span>
       </label>
       <p role="alert" className="min-h-6 text-cherry">
         {error}

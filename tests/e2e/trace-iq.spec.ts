@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { clientIpHeaders } from './client-ip'
 
 // The demo is simulated and needs no database. The webhook checks here are the ones that happen before any database call.
 
@@ -8,8 +9,7 @@ const field = (page: Page, name: string) => page.locator(`[data-field="${name}"]
 const eventCount = async (page: Page) =>
   Number(/(\d+)/.exec((await field(page, 'event-count').textContent()) ?? '')?.[1] ?? Number.NaN)
 
-let ip = 0
-const headers = () => ({ 'x-forwarded-for': `10.5.${Math.floor(++ip / 250)}.${ip % 250}` })
+const headers = () => clientIpHeaders(5)
 
 test.describe('Trace IQ demo', () => {
   test.beforeEach(async ({ page }) => {
@@ -80,6 +80,9 @@ test.describe('Trace IQ demo', () => {
     await expect(field(page, 'count')).toContainText('4,320 of 4,320 · day 90')
     await page.getByLabel('Destination').selectOption('Oakland')
     await expect(page.getByRole('img', { name: /to Oakland/ })).toBeVisible()
+    // Choosing a destination leaves the focus on that select, where End would jump the option list instead of
+    // moving the slider. Put the focus back on the slider before asking for the last reading.
+    await slider(page).focus()
     await page.keyboard.press('End')
     await expect(field(page, 'leg')).toContainText('Oakland terminal dwell')
   })
